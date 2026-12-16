@@ -1,0 +1,135 @@
+# CUVI UFRO · Proyectos y tareas
+
+Página web para gestionar los **proyectos y tareas** de la agrupación, con apariencia tipo Notion:
+
+- **Tareas** con estado, responsable, fecha límite, prioridad, proyecto, área, descripción y comentarios.
+- Vistas de **tablero** (arrastrar y soltar), **tabla** (ordenar por columna y editar directo) y **calendario** (arrastrar a otro día).
+- **Filtros** por responsable, estado, prioridad, área, proyecto y fecha; buscador; «Mis tareas»; «Ocultar hechas».
+- **Proyectos** con avance (%), responsable, fechas y sus propias tareas.
+- **Tiempo real**: lo que cambia una persona aparece al instante en la pantalla de todas, y se ve quién está conectado.
+- **Correos automáticos** al responsable cuando le asignan una tarea o proyecto, cuando cambia su estado, fecha o prioridad, cuando comentan su tarea, el día antes del plazo y si se venció. Quien lidera un proyecto recibe un aviso cuando se termina una tarea.
+- Acceso solo para **miembros** autorizados por un administrador. Modo claro y oscuro. Funciona en el celular.
+
+Todo es gratis: la página vive en **GitHub Pages** y los datos en **Supabase** (plan gratuito).
+
+> **Modo demo.** Mientras `js/config.js` no tenga los datos de Supabase, la página funciona con datos de ejemplo guardados solo en tu navegador. Sirve para probarla: abre dos pestañas y verás los cambios en tiempo real.
+
+---
+
+## Puesta en marcha (una sola vez, ~30 minutos)
+
+### 1. Publicar la página en GitHub Pages
+
+1. En GitHub, en este repositorio: **Settings → Pages**.
+2. En «Build and deployment», elige **Source: Deploy from a branch**, rama **main** y carpeta **/ (root)**. Guarda.
+3. En 1–2 minutos la página queda en `https://cuviufro.github.io/cuvi-proyectos/` (en modo demo hasta el paso 4).
+
+### 2. Crear la base de datos en Supabase
+
+1. Entra a <https://supabase.com> y crea una cuenta (puedes usar la cuenta de GitHub de CUVI).
+2. **New project**: nombre `cuvi-proyectos`, región **South America (São Paulo)**, inventa una contraseña de base de datos y guárdala.
+3. Cuando el proyecto esté listo, ve a **SQL Editor → New query**.
+4. Abre el archivo [`supabase/01_esquema.sql`](supabase/01_esquema.sql), cópialo entero y pégalo.
+5. **Al final del archivo**, cambia `CAMBIA_ESTE_CORREO@ejemplo.com` y `Tu nombre` por **tu** correo y nombre (serás el primer administrador).
+6. Pulsa **Run**. Debe decir «Success». (Se puede volver a ejecutar sin perder datos.)
+
+### 3. Configurar el inicio de sesión
+
+1. **Authentication → URL Configuration**:
+   - **Site URL**: `https://cuviufro.github.io/cuvi-proyectos/`
+   - **Redirect URLs**: agrega esa misma dirección.
+2. **Authentication → Sign In / Providers → Email**: debe estar activado, con **Confirm email activado**.
+   > Importante: no desactives «Confirm email». El acceso se da por correo, así que confirmarlo evita que alguien se registre con el correo de otra persona.
+3. **Recomendado — Authentication → Emails → SMTP Settings**: el correo que trae Supabase por defecto solo envía unos pocos mensajes por hora (confirmaciones y recuperación de contraseña). Activa **Custom SMTP** con la misma cuenta de Gmail del paso 5:
+   - Host `smtp.gmail.com`, puerto `465`, usuario = el correo de Gmail, contraseña = la contraseña de aplicación del paso 5.
+   - Sender email = ese mismo correo; sender name = `CUVI UFRO`.
+
+### 4. Conectar la página con Supabase
+
+1. En Supabase: **Project Settings → API Keys** (o **Data API**). Copia:
+   - la **Project URL** (algo como `https://abcdxyz.supabase.co`), y
+   - la clave **anon public** o **publishable** (empieza con `eyJ…` o `sb_publishable_…`).
+   > Estas dos son públicas y pueden quedar en GitHub. **Nunca** uses la clave `service_role` / `secret` en la página.
+2. En GitHub, abre [`js/config.js`](js/config.js) → ícono del lápiz (Edit) → pega los dos valores entre las comillas → **Commit changes**.
+3. Espera 1–2 minutos y abre la página. Pulsa **Crear cuenta** con el correo que pusiste en el paso 2.5, confirma el correo que te llega e ingresa.
+
+### 5. Correos automáticos
+
+**a) Cuenta que envía (Gmail).** Usa una cuenta de Gmail de CUVI (no la personal):
+
+1. En <https://myaccount.google.com/security> activa la **Verificación en 2 pasos**.
+2. Entra a <https://myaccount.google.com/apppasswords>, crea una contraseña con el nombre `CUVI` y copia las 16 letras.
+
+**b) Crear la función que envía.** En Supabase:
+
+1. **Edge Functions → Deploy a new function → Via Editor**.
+2. Nombre: `enviar-correos` (exacto).
+3. Borra el ejemplo y pega todo el archivo [`supabase/functions/enviar-correos/index.ts`](supabase/functions/enviar-correos/index.ts). Pulsa **Deploy**.
+4. En la función, abre **Details** (o Settings) y **desactiva «Verify JWT» / «Enforce JWT verification»**. Guarda. (La función se protege con su propia clave, `CRON_SECRET`.)
+
+**c) Guardar los secretos.** **Edge Functions → Secrets** (o Project Settings → Edge Functions), agrega:
+
+| Nombre | Valor |
+|---|---|
+| `CRON_SECRET` | una clave larga que inventes (ej. 30 letras y números al azar) |
+| `GMAIL_USER` | el correo de Gmail que envía |
+| `GMAIL_APP_PASSWORD` | la contraseña de aplicación de 16 letras |
+| `APP_URL` | `https://cuviufro.github.io/cuvi-proyectos/` |
+| `MAIL_FROM_NAME` | (opcional) `CUVI UFRO` |
+
+**d) Programar el envío.** Abre [`supabase/02_correos.sql`](supabase/02_correos.sql) en el **SQL Editor**, reemplaza `TU-PROYECTO` (lo que va antes de `.supabase.co` en tu Project URL) y `TU-CLAVE-SECRETA` (el mismo `CRON_SECRET`) y pulsa **Run**.
+Si aparece un error sobre `pg_cron` o `pg_net`, actívalas en **Database → Extensions** y vuelve a ejecutarlo.
+
+**Probar:** crea una tarea y asígnasela a otra persona. En menos de un minuto le llega el correo. Como administrador, en la sección **Correos** de la página ves cada envío y, si hubo un error, el motivo.
+
+### 6. Invitar al equipo
+
+1. En la página, entra a **Miembros → Agregar miembro** y escribe nombre, correo, área y rol de cada persona.
+2. Comparte el enlace de la página. Cada persona pulsa **Crear cuenta** con **ese mismo correo**, lo confirma y entra.
+3. Los **administradores** pueden agregar o desactivar miembros, ver el registro de correos y eliminar cualquier tarea o proyecto. Los **miembros** crean y editan tareas y proyectos, y eliminan solo lo que ellos crearon.
+
+---
+
+## Uso diario
+
+- **N**: nueva tarea · **/**: buscar · **Esc**: cerrar el panel.
+- Haz clic en una tarea para abrir su panel: cambia cualquier propiedad, escribe la descripción (se guarda sola) y comenta.
+- Arrastra tarjetas entre columnas para cambiar su estado (o lo que elegiste en «Agrupar»), y en el calendario para cambiar la fecha.
+- Los filtros y la vista elegida se recuerdan en cada navegador.
+- El punto verde arriba a la derecha indica que estás conectado en tiempo real; al lado aparecen las personas que tienen la página abierta.
+
+Las **áreas** (coordinaciones) se cambian en `js/config.js`, en la lista `areas`.
+
+## Límites del plan gratuito
+
+- **Supabase** pausa el proyecto si pasa **una semana sin uso**. Se reactiva desde el panel de Supabase con un clic y no se pierde nada. Con uso semanal normal no ocurre.
+- Base de datos de 500 MB: alcanza para cientos de miles de tareas. Esta página no guarda archivos adjuntos.
+- **Gmail** permite enviar unos 500 correos al día desde una cuenta normal.
+
+## Solución de problemas
+
+| Problema | Qué hacer |
+|---|---|
+| «Tu cuenta aún no tiene acceso» | Un administrador debe agregar ese correo exacto en **Miembros**. |
+| No llega el correo de confirmación | Revisa spam. Si se registraron varias personas seguidas, configura el SMTP del paso 3.3. |
+| «No se pudo cargar la información» | Revisa que ejecutaste `01_esquema.sql` y que `js/config.js` tiene la URL y la clave correctas. |
+| Los correos no salen | En **Correos** mira el motivo del error. Revisa los secretos del paso 5c, que «Verify JWT» esté desactivado y que `02_correos.sql` tenga tu proyecto y tu clave. En Supabase: **Edge Functions → enviar-correos → Logs**. |
+| Los correos quedan «pendiente» | El cron no está llamando a la función: vuelve a ejecutar `02_correos.sql` y revisa `select * from cron.job_run_details order by start_time desc limit 5;` |
+
+## Estructura
+
+```
+index.html                 página
+css/estilos.css            estilos (claro y oscuro)
+js/config.js               ← lo único que hay que editar
+js/app.js                  inicio de sesión, menú, rutas, tiempo real
+js/vistas.js               inicio, tablero, tabla, calendario, proyectos, miembros, correos
+js/panel.js                panel de tarea y ventanas de creación
+js/estado.js               datos en memoria y acciones
+js/store.js                conexión con Supabase (y modo demo)
+js/ui.js                   utilidades de interfaz
+js/vendor/supabase.js      librería oficial de Supabase (v2)
+supabase/01_esquema.sql    tablas, seguridad, avisos automáticos
+supabase/02_correos.sql    programación del envío de correos
+supabase/functions/enviar-correos/index.ts   función que envía los correos
+```
