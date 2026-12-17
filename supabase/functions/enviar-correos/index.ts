@@ -29,6 +29,9 @@ type Aviso = {
 const env = (k: string, d = "") => Deno.env.get(k) ?? d;
 const APP_URL = env("APP_URL").replace(/\/?$/, "/");
 const NOMBRE = env("MAIL_FROM_NAME", "CUVI UFRO");
+// Opcional: a dónde llegan las respuestas (p. ej. el correo principal de CUVI
+// cuando los avisos salen desde una cuenta de Gmail solo para enviar).
+const RESPONDER_A = env("MAIL_REPLY_TO").trim();
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -136,7 +139,7 @@ async function enviarResend(para: string, asunto: string, cuerpo: string) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env("RESEND_FROM", `${NOMBRE} <onboarding@resend.dev>`), to: [para], subject: asunto, html: cuerpo }),
+    body: JSON.stringify({ from: env("RESEND_FROM", `${NOMBRE} <onboarding@resend.dev>`), to: [para], subject: asunto, html: cuerpo, ...(RESPONDER_A ? { reply_to: RESPONDER_A } : {}) }),
   });
   if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
 }
@@ -170,7 +173,7 @@ Deno.serve(async (req) => {
     const { asunto, cuerpo } = html(a);
     try {
       if (smtp) {
-        await smtp.sendMail({ from: `"${NOMBRE}" <${env("GMAIL_USER")}>`, to: a.destinatario, subject: asunto, html: cuerpo });
+        await smtp.sendMail({ from: `"${NOMBRE}" <${env("GMAIL_USER")}>`, to: a.destinatario, subject: asunto, html: cuerpo, ...(RESPONDER_A ? { replyTo: RESPONDER_A } : {}) });
       } else {
         await enviarResend(a.destinatario, asunto, cuerpo);
       }

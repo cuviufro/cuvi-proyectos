@@ -56,7 +56,7 @@ Todo es gratis: la página vive en **GitHub Pages** y los datos en **Supabase** 
 
 ### 5. Correos automáticos
 
-**a) Cuenta que envía (Gmail).** Usa una cuenta de Gmail de CUVI (no la personal):
+**a) Cuenta que envía (Gmail).** Recomendado: crea un Gmail **solo para enviar avisos** (por ejemplo `avisos.cuvi…@gmail.com`), con la verificación en 2 pasos en el celular de una persona responsable. Nadie más necesita entrar a esa cuenta, y así no se complica la cuenta principal que comparte el equipo. Las respuestas pueden llegar al correo principal con `MAIL_REPLY_TO`.
 
 1. En <https://myaccount.google.com/security> activa la **Verificación en 2 pasos**.
 2. Entra a <https://myaccount.google.com/apppasswords>, crea una contraseña con el nombre `CUVI` y copia las 16 letras.
@@ -77,6 +77,7 @@ Todo es gratis: la página vive en **GitHub Pages** y los datos en **Supabase** 
 | `GMAIL_APP_PASSWORD` | la contraseña de aplicación de 16 letras |
 | `APP_URL` | `https://cuviufro.github.io/cuvi-proyectos/` |
 | `MAIL_FROM_NAME` | (opcional) `CUVI UFRO` |
+| `MAIL_REPLY_TO` | (opcional) correo donde llegan las respuestas, p. ej. el principal de CUVI |
 
 **d) Programar el envío.** Abre [`supabase/02_correos.sql`](supabase/02_correos.sql) en el **SQL Editor**, reemplaza `TU-PROYECTO` (lo que va antes de `.supabase.co` en tu Project URL) y `TU-CLAVE-SECRETA` (el mismo `CRON_SECRET`) y pulsa **Run**.
 Si aparece un error sobre `pg_cron` o `pg_net`, actívalas en **Database → Extensions** y vuelve a ejecutarlo.
