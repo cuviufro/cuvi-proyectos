@@ -33,7 +33,7 @@ select cron.schedule(
   $$
 );
 
--- Todos los días a las 11:00 UTC (08:00 en Chile en invierno, 09:00 en verano):
+-- Todos los días a las 11:00 UTC (07:00 en Chile en invierno, 08:00 en verano):
 -- recordatorio de tareas que vencen mañana y aviso de tareas vencidas ayer.
 select cron.schedule(
   'cuvi-recordatorios',
