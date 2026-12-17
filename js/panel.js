@@ -6,7 +6,7 @@ import {
 } from "./estado.js";
 import {
   h, icono, etiqueta, persona, avatar, elegir, abrirPopover, cerrarPopover, modal, confirmar, aviso, autoAltura,
-  debounce, fechaCorta, fechaRelativa, diasHasta, haceCuanto,
+  debounce, fechaCorta, fechaRelativa, diasHasta, haceCuanto, selloProyecto, chipProyecto,
 } from "./ui.js";
 
 // ---------------------------------------------------------------------
@@ -16,7 +16,7 @@ export const opcionesValor = (valores) => valores.map((v) => ({ valor: v, nodo: 
 export const opcionesMiembros = () => miembrosActivos().map((m) => ({ valor: m.id, nodo: persona(m, 20), texto: `${m.nombre} ${m.email}` }));
 export const opcionesProyectos = () => S.proyectos
   .filter((p) => p.estado !== "Cancelado")
-  .map((p) => ({ valor: p.id, nodo: h("span", { class: "persona" }, h("span", {}, p.icono || "📁"), h("span", {}, p.nombre)), texto: p.nombre }));
+  .map((p) => ({ valor: p.id, nodo: h("span", { class: "persona" }, selloProyecto(p, 18), h("span", {}, p.nombre)), texto: p.nombre }));
 export const opcionesAreas = () => opcionesValor(CONFIG.areas);
 
 // Muestra el valor de una propiedad de tarea.
@@ -26,7 +26,7 @@ export function valorPropiedad(t, campo) {
     case "responsable_id": return persona(miembro(t.responsable_id), 20);
     case "proyecto_id": {
       const p = proyecto(t.proyecto_id);
-      return p ? h("span", { class: "chip-proyecto" }, `${p.icono || "📁"} ${p.nombre}`) : h("span", { class: "vacio" }, "Sin proyecto");
+      return p ? chipProyecto(p) : h("span", { class: "vacio" }, "Sin proyecto");
     }
     case "fecha_limite": return fechaNodo(t);
     default: return String(t[campo] ?? "");
@@ -314,17 +314,8 @@ export function nuevaTarea(valores = {}) {
 // ---------------------------------------------------------------------
 // Ventana "Nuevo proyecto"
 // ---------------------------------------------------------------------
-export const EMOJIS = ["📁", "🎤", "💼", "📣", "🎓", "🏭", "🤝", "💰", "📊", "🧪", "🏆", "📅", "🚀", "🎯", "📝", "🌱", "🛠️", "🎉"];
-
-export function elegirEmoji(ancla, alElegir) {
-  abrirPopover(ancla, h("div", { class: "emojis" }, EMOJIS.map((e) =>
-    h("button", { class: "emoji", type: "button", "aria-label": `Ícono ${e}`, onclick: () => { cerrarPopover(); alElegir(e); } }, e))), { ancho: 236 });
-}
-
 export function nuevoProyecto(alCrear) {
-  const v = { icono: "📁", estado: "Planificación", responsable_id: S.yo?.id ?? null, area: S.yo?.area ?? null };
-  const botonIcono = h("button", { class: "btn-emoji", type: "button", "aria-label": "Cambiar ícono" }, v.icono);
-  botonIcono.addEventListener("click", () => elegirEmoji(botonIcono, (e) => { v.icono = e; botonIcono.textContent = e; }));
+  const v = { estado: "Planificación", responsable_id: S.yo?.id ?? null, area: S.yo?.area ?? null };
   const nombre = h("input", { class: "campo campo-grande", placeholder: "Nombre del proyecto", "aria-label": "Nombre del proyecto" });
   const desc = autoAltura(h("textarea", { class: "campo", rows: 3, placeholder: "¿De qué se trata? (opcional)", "aria-label": "Descripción" }));
   const props = h("div", { class: "props" });
@@ -354,7 +345,7 @@ export function nuevoProyecto(alCrear) {
     boton.disabled = true;
     try {
       const p = await crear("proyectos", {
-        nombre: nombre.value.trim(), descripcion: desc.value.trim(), icono: v.icono, estado: v.estado,
+        nombre: nombre.value.trim(), descripcion: desc.value.trim(), estado: v.estado,
         responsable_id: v.responsable_id ?? null, area: v.area ?? null,
         fecha_inicio: v.fecha_inicio ?? null, fecha_fin: v.fecha_fin ?? null,
       });
@@ -367,7 +358,7 @@ export function nuevoProyecto(alCrear) {
   nombre.addEventListener("keydown", (e) => { if (e.key === "Enter") enviar(e); });
   const m = modal({
     titulo: "Nuevo proyecto", ancho: 520,
-    cuerpo: h("div", { class: "form" }, h("div", { class: "fila-nombre" }, botonIcono, nombre), props, desc),
+    cuerpo: h("div", { class: "form" }, nombre, props, desc),
     acciones: [h("button", { class: "btn", type: "button", onclick: () => m.cerrar() }, "Cancelar"), boton],
   });
   nombre.focus();

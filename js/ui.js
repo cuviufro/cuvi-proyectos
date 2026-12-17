@@ -114,22 +114,51 @@ export function haceCuanto(ts) {
 // Colores tipo Notion
 // ---------------------------------------------------------------------
 export const COLOR_VALOR = {
-  "Por hacer": "gris", "En curso": "azul", "En revisión": "morado", "Bloqueada": "rojo", "Hecha": "verde",
-  "Baja": "gris", "Media": "amarillo", "Alta": "naranjo", "Urgente": "rojo",
+  "Por hacer": "gris", "En curso": "azul", "En revisión": "amarillo", "Bloqueada": "rojo", "Hecha": "verde",
+  "Baja": "gris", "Media": "azul", "Alta": "naranjo", "Urgente": "rojo",
   "Planificación": "gris", "En pausa": "amarillo", "Terminado": "verde", "Cancelado": "rojo",
-  "admin": "morado", "miembro": "gris",
+  "admin": "amarillo", "miembro": "gris",
   ...(CONFIG.coloresAreas || {}),
 };
-const PALETA = ["azul", "verde", "morado", "naranjo", "rosado", "cafe", "amarillo", "rojo"];
+const PALETA = ["azul", "amarillo", "cafe", "gris", "verde"];
 export function colorDe(texto) {
   if (!texto) return "gris";
   if (COLOR_VALOR[texto]) return COLOR_VALOR[texto];
+  if (CONFIG.areas?.includes(texto)) return "gris";
   let n = 0;
   for (const c of texto) n = (n * 31 + c.charCodeAt(0)) >>> 0;
   return PALETA[n % PALETA.length];
 }
 export const etiqueta = (texto, extra = "") =>
   texto ? h("span", { class: `etiqueta c-${colorDe(texto)} ${extra}` }, texto) : h("span", { class: "vacio" }, "Vacío");
+
+// Isotipo de CUVI (red de nodos), en vector. Toma el color del texto.
+const ISOTIPO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 555 375" aria-hidden="true" focusable="false">'
+  + '<g stroke="currentColor" fill="none"><path d="M36 113L167 235" stroke-width="10"/><path d="M191 48L339 29" stroke-width="10"/><path d="M199 51L299 166" stroke-width="15"/><path d="M186 55L165 233" stroke-width="10"/><path d="M337 36L302 166" stroke-width="10"/><path d="M343 33L444 134" stroke-width="10"/><path d="M302 173L440 135" stroke-width="15"/><path d="M302 169L171 239" stroke-width="15"/><path d="M300 165L325 337" stroke-width="15"/><path d="M167 235L319 339" stroke-width="10"/><path d="M444 139L321 338" stroke-width="15"/><path d="M445 136L517 300" stroke-width="10"/></g><g fill="currentColor"><ellipse cx="340" cy="36" rx="30" ry="26" transform="rotate(119 340 36)"/><ellipse cx="192" cy="56" rx="42" ry="36" transform="rotate(119 192 56)"/><ellipse cx="35" cy="114" rx="30" ry="26" transform="rotate(121 35 114)"/><ellipse cx="441" cy="137" rx="42" ry="36" transform="rotate(118 441 137)"/><ellipse cx="300" cy="165" rx="61" ry="50" transform="rotate(120 300 165)"/><ellipse cx="168" cy="234" rx="42" ry="35" transform="rotate(121 168 234)"/><ellipse cx="519" cy="299" rx="30" ry="26" transform="rotate(118 519 299)"/><ellipse cx="320" cy="338" rx="30" ry="26" transform="rotate(123 320 338)"/></g></svg>';
+export function isotipo(clase = "") {
+  const s = h("span", { class: `isotipo ${clase}`, "aria-hidden": "true" });
+  s.innerHTML = ISOTIPO;
+  return s;
+}
+
+// Sello de proyecto: iniciales sobre fondo arena.
+const PALABRAS_VACIAS = new Set(["de", "del", "la", "las", "el", "los", "y", "en", "para", "a", "con", "e"]);
+export function inicialesProyecto(nombre = "") {
+  const pals = nombre.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+  const utiles = pals.filter((p) => !PALABRAS_VACIAS.has(p.toLowerCase()));
+  const base = utiles.length ? utiles : pals;
+  if (!base.length) return "P";
+  return (base.length > 1 ? base[0][0] + base[1][0] : base[0].slice(0, 2)).toUpperCase();
+}
+export function selloProyecto(p, tam = 20) {
+  return h("span", {
+    class: "sello-proyecto", "aria-hidden": "true",
+    style: { width: `${tam}px`, height: `${tam}px`, fontSize: `${Math.max(8, Math.round(tam * 0.4))}px`, borderRadius: `${Math.max(4, Math.round(tam * 0.22))}px` },
+  }, inicialesProyecto(p?.nombre));
+}
+export const chipProyecto = (p, etiqueta = "span") => p
+  ? h(etiqueta, { class: "chip-proyecto", title: p.nombre }, icono("carpeta", 12), h("span", { class: "chip-txt" }, p.nombre))
+  : null;
 
 export function iniciales(nombre = "?") {
   const p = nombre.trim().split(/\s+/);

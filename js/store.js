@@ -176,7 +176,7 @@ function datosDeEjemplo() {
     "Bolsa de Prácticas": "Vinculación con empresas", "Actividad de convivencia": "Eventos", "Reuniones": "Directiva",
     "Congreso CEGID": "Eventos", "Taller “Técnicas de Negociación”": "Eventos", "Agrupación CUVI": "Directiva" };
   const p = PROYECTOS_NOTION.map((x) => ({
-    id: uid(), nombre: x.nombre, icono: x.icono, estado: x.estado, area: areaDe[x.nombre] ?? null,
+    id: uid(), nombre: x.nombre, estado: x.estado, area: areaDe[x.nombre] ?? null,
     responsable_id: lider[x.nombre]?.id ?? null, fecha_inicio: x.fecha_inicio ?? null, fecha_fin: x.fecha_fin ?? null,
     descripcion: descripcionNotion(x), creado_por: diego.id, created_at: ahora(), updated_at: ahora(),
   }));

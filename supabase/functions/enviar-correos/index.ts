@@ -44,12 +44,12 @@ const fecha = (iso?: string | null) => {
 
 // Etiquetas con fondo claro y texto oscuro (buen contraste, como en la página).
 const COLORES: Record<string, [string, string]> = {
-  gris: ["#e3e2e0", "#32302c"], azul: ["#d3e5ef", "#183347"], morado: ["#e8deee", "#412454"],
-  rojo: ["#ffe2dd", "#5d1715"], verde: ["#dbeddb", "#1c3829"], amarillo: ["#fdecc8", "#402c1b"], naranjo: ["#fadec9", "#49290e"],
+  gris: ["#ebe9e4", "#33312c"], azul: ["#dcebf3", "#1b3a4b"], morado: ["#e8deee", "#412454"],
+  rojo: ["#ffe2dd", "#5d1715"], verde: ["#dbeddb", "#1c3829"], amarillo: ["#f3e9d2", "#4d3b12"], naranjo: ["#fadec9", "#49290e"],
 };
 const COLOR_VALOR: Record<string, string> = {
-  "Por hacer": "gris", "En curso": "azul", "En revisión": "morado", "Bloqueada": "rojo", "Hecha": "verde",
-  "Baja": "gris", "Media": "amarillo", "Alta": "naranjo", "Urgente": "rojo",
+  "Por hacer": "gris", "En curso": "azul", "En revisión": "amarillo", "Bloqueada": "rojo", "Hecha": "verde",
+  "Baja": "gris", "Media": "azul", "Alta": "naranjo", "Urgente": "rojo",
   "Planificación": "gris", "En pausa": "amarillo", "Terminado": "verde", "Cancelado": "rojo",
 };
 const etiqueta = (v?: string | null) => {
@@ -78,13 +78,13 @@ function contenido(a: Aviso): { asunto: string; intro: string; filas: [string, s
     case "tarea_cambios":
       return { asunto: `Cambios en tu tarea "${d.titulo}"`, intro: `${esc(d.actor)} actualizó la fecha límite o la prioridad de ${t}.`, filas: filasTarea, link: linkTarea };
     case "tarea_terminada":
-      return { asunto: `✔ Tarea terminada: ${d.titulo}`, intro: `${esc(d.responsable ?? d.actor)} terminó ${t} del proyecto «${esc(d.proyecto)}», que tú lideras.`, filas: filasTarea, link: linkTarea };
+      return { asunto: `Tarea terminada: ${d.titulo}`, intro: `${esc(d.responsable ?? d.actor)} terminó ${t} del proyecto «${esc(d.proyecto)}», que tú lideras.`, filas: filasTarea, link: linkTarea };
     case "comentario":
-      return { asunto: `Nuevo comentario en "${d.titulo}"`, intro: `${esc(d.actor)} comentó en tu tarea ${t}:`, extra: `<blockquote style="margin:12px 0;padding:8px 12px;border-left:3px solid #e3e2e0;color:#37352f">${esc(d.comentario).replace(/\n/g, "<br>")}</blockquote>`, filas: filasTarea, link: linkTarea };
+      return { asunto: `Nuevo comentario en "${d.titulo}"`, intro: `${esc(d.actor)} comentó en tu tarea ${t}:`, extra: `<blockquote style="margin:12px 0;padding:8px 12px;border-left:3px solid #dfc58c;color:#1a1a1a">${esc(d.comentario).replace(/\n/g, "<br>")}</blockquote>`, filas: filasTarea, link: linkTarea };
     case "recordatorio":
-      return { asunto: `⏰ Mañana vence: ${d.titulo}`, intro: `Recordatorio: tu tarea ${t} vence mañana.`, filas: filasTarea, link: linkTarea };
+      return { asunto: `Mañana vence: ${d.titulo}`, intro: `Recordatorio: tu tarea ${t} vence mañana.`, filas: filasTarea, link: linkTarea };
     case "vencida":
-      return { asunto: `⚠ Tarea vencida: ${d.titulo}`, intro: `Tu tarea ${t} venció ayer y sigue sin terminar.`, filas: filasTarea, link: linkTarea };
+      return { asunto: `Tarea vencida: ${d.titulo}`, intro: `Tu tarea ${t} venció ayer y sigue sin terminar.`, filas: filasTarea, link: linkTarea };
     case "proyecto_asignado":
       return {
         asunto: `Ahora lideras el proyecto ${d.proyecto}`,
@@ -107,24 +107,27 @@ function contenido(a: Aviso): { asunto: string; intro: string; filas: [string, s
 function html(a: Aviso) {
   const c = contenido(a);
   const desc = a.datos.descripcion
-    ? `<p style="margin:16px 0 0;color:#37352f;white-space:pre-wrap">${esc(a.datos.descripcion)}</p>`
+    ? `<p style="margin:16px 0 0;color:#1a1a1a;white-space:pre-wrap">${esc(a.datos.descripcion)}</p>`
     : "";
   const filas = c.filas
-    .map(([k, v]) => `<tr><td style="padding:6px 16px 6px 0;color:#787774;font-size:14px;white-space:nowrap">${k}</td><td style="padding:6px 0;font-size:14px">${v}</td></tr>`)
+    .map(([k, v]) => `<tr><td style="padding:6px 16px 6px 0;color:#5f5d58;font-size:14px;white-space:nowrap">${k}</td><td style="padding:6px 0;font-size:14px">${v}</td></tr>`)
     .join("");
   return {
     asunto: c.asunto,
-    cuerpo: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;background:#f7f6f3;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#37352f">
+    cuerpo: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;background:#f5f3ee;font-family:Roboto,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1a1a1a">
 <div style="max-width:560px;margin:0 auto;padding:24px">
-  <div style="font-weight:600;font-size:15px;margin-bottom:16px">${esc(NOMBRE)}</div>
-  <div style="background:#fff;border:1px solid #e9e9e7;border-radius:8px;padding:24px">
+  <div style="background:#141414;color:#fff;border-radius:10px 10px 0 0;padding:16px 24px;border-bottom:4px solid #dfc58c">
+    <div style="font-weight:800;font-size:18px;letter-spacing:0.02em">CUVI</div>
+    <div style="font-size:12px;color:#d9d6cf">Capítulo Universitario de Vinculación Industrial · UFRO</div>
+  </div>
+  <div style="background:#fff;border:1px solid #e8e5de;border-top:0;border-radius:0 0 10px 10px;padding:24px">
     <p style="margin:0 0 16px;font-size:15px;line-height:1.5">${c.intro}</p>
     ${c.extra ?? ""}
     <table style="border-collapse:collapse">${filas}</table>
     ${desc}
-    <a href="${c.link}" style="display:inline-block;margin-top:20px;background:#0b6bcb;color:#fff;text-decoration:none;padding:8px 16px;border-radius:6px;font-size:14px">Abrir en la página</a>
+    <a href="${c.link}" style="display:inline-block;margin-top:20px;background:#141414;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-size:14px;font-weight:600">Abrir en la página</a>
   </div>
-  <p style="font-size:12px;color:#9b9a97;margin-top:16px">Recibes este correo porque eres parte de ${esc(NOMBRE)}.</p>
+  <p style="font-size:12px;color:#6f6c66;margin-top:16px">Recibes este correo porque eres parte de ${esc(NOMBRE)}.</p>
 </div></body></html>`,
   };
 }

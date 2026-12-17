@@ -8,19 +8,20 @@ import {
 } from "./estado.js";
 import {
   h, icono, etiqueta, persona, avatar, elegir, modal, confirmar, aviso, autoAltura, debounce,
-  fechaCorta, diasHasta, haceCuanto, iso, hoy, aFecha, MESES, DIAS, colorDe,
+  fechaCorta, diasHasta, haceCuanto, iso, hoy, aFecha, MESES, DIAS, colorDe, selloProyecto, chipProyecto, isotipo,
 } from "./ui.js";
 import {
-  abrirTarea, nuevaTarea, nuevoProyecto, valorPropiedad, editarPropiedad, fechaNodo, elegirFecha, elegirEmoji,
+  abrirTarea, nuevaTarea, nuevoProyecto, valorPropiedad, editarPropiedad, fechaNodo, elegirFecha,
   opcionesValor, opcionesMiembros, opcionesProyectos, opcionesAreas,
 } from "./panel.js";
 
 const ir = (hash) => { location.hash = hash; };
 
-function cabecera(ic, titulo, ...extra) {
-  return h("header", { class: "pagina-cab" },
-    h("div", { class: "pagina-icono", "aria-hidden": "true" }, ic),
-    h("h1", { class: "pagina-titulo" }, titulo),
+function cabecera(seccion, titulo, ...extra) {
+  return h("header", { class: "pagina-cab cab-seccion" },
+    h("div", { class: "cab-textos" },
+      seccion ? h("div", { class: "antetitulo" }, seccion) : null,
+      h("h1", { class: "pagina-titulo" }, titulo)),
     ...extra);
 }
 
@@ -63,19 +64,22 @@ export function vistaInicio() {
   const fechaHoy = new Date().toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long" });
   const pendientes = mias.length;
   return h("div", { class: "pagina" },
-    h("header", { class: "hero plano" },
-      icono("engranaje", 200, "hero-deco"),
-      h("div", { class: "hero-fecha" }, fechaHoy),
-      h("h1", {}, `${saludo}, ${S.yo.nombre.split(" ")[0]}`),
-      h("p", {}, pendientes
-        ? `Tienes ${pendientes} tarea${pendientes === 1 ? "" : "s"} abierta${pendientes === 1 ? "" : "s"}. ${CONFIG.lema || ""}`
-        : `Estás al día. ${CONFIG.lema || ""}`)),
+    h("header", { class: "hero" },
+      h("div", { class: "hero-texto" },
+        h("div", { class: "antetitulo" }, fechaHoy),
+        h("h1", {}, `${saludo}, ${S.yo.nombre.split(" ")[0]}`),
+        h("p", {}, pendientes
+          ? `Tienes ${pendientes} tarea${pendientes === 1 ? "" : "s"} abierta${pendientes === 1 ? "" : "s"}.`
+          : "Estás al día con tus tareas.")),
+      h("div", { class: "hero-sello", "aria-hidden": "true" },
+        h("div", { class: "hero-marca" }, isotipo(), h("div", {}, h("strong", {}, CONFIG.sigla || "CUVI"),
+          h("span", {}, CONFIG.nombreCompleto || ""))))),
     stats,
     h("div", { class: "inicio-grid" },
       h("div", {},
         h("div", { class: "fila-titulo" }, h("h2", {}, "Mis tareas"),
           h("button", { class: "btn btn-chico", type: "button", onclick: () => nuevaTarea({ responsable_id: S.yo.id }) }, icono("mas", 14), "Nueva")),
-        listas.length ? listas : h("div", { class: "vacio-grande" }, "🎉 No tienes tareas pendientes.")),
+        listas.length ? listas : h("div", { class: "vacio-grande" }, "No tienes tareas pendientes. Buen trabajo.")),
       h("div", {},
         lidero.length ? [h("h2", {}, "Proyectos que lideras"), h("div", { class: "mini-proyectos" }, lidero.map(miniProyecto))] : null,
         h("h2", {}, "Actividad reciente del equipo"),
@@ -94,9 +98,6 @@ function stat(n, texto, color, ic) {
     h("div", {}, h("div", { class: "stat-n" }, n), h("div", { class: "stat-txt" }, texto)));
 }
 
-// Color de portada de un proyecto: el de su área (o el de la marca).
-const colorProyecto = (p) => (p.area ? colorDe(p.area) : null);
-
 function filaTarea(t) {
   const p = proyecto(t.proyecto_id);
   const check = h("button", {
@@ -111,7 +112,7 @@ function filaTarea(t) {
     onclick: () => abrirTarea(t.id), onkeydown: (e) => { if (e.key === "Enter") abrirTarea(t.id); } },
   check,
   h("span", { class: "fila-titulo" }, t.titulo),
-  p ? h("span", { class: "chip-proyecto" }, `${p.icono || "📁"} ${p.nombre}`) : null,
+  chipProyecto(p),
   etiqueta(t.prioridad, "mini"),
   fechaNodo(t));
 }
@@ -119,7 +120,7 @@ function filaTarea(t) {
 function miniProyecto(p) {
   const pr = progresoProyecto(p);
   return h("button", { class: "mini-proyecto", type: "button", onclick: () => ir(`#/proyecto/${p.id}`) },
-    h("span", { class: "mini-icono" }, p.icono || "📁"),
+    selloProyecto(p, 22),
     h("span", { class: "mini-nombre" }, p.nombre),
     h("span", { class: "barra", title: `${pr.pct}%` }, h("span", { style: { width: `${pr.pct}%` } })),
     h("span", { class: "texto-suave" }, `${pr.hechas}/${pr.total}`));
@@ -212,7 +213,7 @@ export function bloqueTareas({ clave, base, fijo = {}, ocultar = [] }) {
 
 export function vistaTareas() {
   return h("div", { class: "pagina ancha" },
-    cabecera("✅", "Tareas"),
+    cabecera("Gestión", "Tareas"),
     bloqueTareas({ clave: "tareas", base: S.tareas }));
 }
 
@@ -234,7 +235,7 @@ function gruposDe(campo, tareas) {
     }
     case "proyecto_id":
       return [...S.proyectos.filter((p) => p.estado !== "Cancelado" || presentes("proyecto_id").includes(p.id))
-        .map((p) => ({ valor: p.id, nodo: h("span", { class: "chip-proyecto" }, `${p.icono || "📁"} ${p.nombre}`) })),
+        .map((p) => ({ valor: p.id, nodo: chipProyecto(p), texto: p.nombre })),
       { valor: null, nodo: h("span", { class: "vacio" }, "Sin proyecto") }];
     default: return [];
   }
@@ -310,7 +311,7 @@ function tarjeta(t, campoGrupo) {
     onkeydown: (e) => { if (e.key === "Enter") abrirTarea(t.id); },
   },
   h("div", { class: "tarjeta-titulo" }, t.titulo),
-  p && campoGrupo !== "proyecto_id" ? h("div", { class: "chip-proyecto" }, `${p.icono || "📁"} ${p.nombre}`) : null,
+  p && campoGrupo !== "proyecto_id" ? chipProyecto(p, "div") : null,
   h("div", { class: "tarjeta-pie" },
     campoGrupo !== "estado" ? etiqueta(t.estado, "mini") : null,
     campoGrupo !== "prioridad" ? etiqueta(t.prioridad, "mini") : null,
@@ -485,7 +486,7 @@ export function vistaProyectos() {
   const lista = S.proyectos.filter((p) => pref.verCerrados || !["Terminado", "Cancelado"].includes(p.estado));
   const cerrados = S.proyectos.length - S.proyectos.filter((p) => !["Terminado", "Cancelado"].includes(p.estado)).length;
   return h("div", { class: "pagina ancha" },
-    cabecera("📂", "Proyectos"),
+    cabecera("Gestión", "Proyectos"),
     h("div", { class: "pestanas" },
       h("span", { class: "texto-suave" }, `${lista.length} proyectos`),
       h("div", { class: "pestanas-der" },
@@ -505,24 +506,25 @@ function tarjetaProyecto(p) {
   const abiertas = S.tareas.filter((t) => t.proyecto_id === p.id && t.estado !== "Hecha");
   const vencidas = abiertas.filter(tareaVencida).length;
   return h("button", { class: `tarjeta-proyecto ${S.destellos.has(p.id) ? "destello" : ""}`, type: "button", onclick: () => ir(`#/proyecto/${p.id}`) },
-    h("div", { class: "tp-portada plano", "data-color": colorProyecto(p) }, h("div", { class: "tp-icono" }, p.icono || "📁")),
-    h("div", { class: "tp-cuerpo" },
-    h("div", { class: "tp-nombre" }, p.nombre),
-    h("div", { class: "tp-props" }, etiqueta(p.estado, "mini"), p.area ? etiqueta(p.area, "mini") : null),
-    h("div", { class: "tp-fila" }, persona(r, 20)),
-    p.fecha_fin ? h("div", { class: "tp-fila texto-suave" }, icono("calendario", 13), ` Término: ${fechaCorta(p.fecha_fin)}`) : null,
+    h("div", { class: "tp-cab" },
+      selloProyecto(p, 40),
+      h("div", { class: "tp-titulos" },
+        h("div", { class: "tp-nombre" }, p.nombre),
+        h("div", { class: "tp-area" }, p.area || "Sin área")),
+      etiqueta(p.estado, "mini")),
+    h("div", { class: "tp-meta" },
+      h("div", { class: "tp-fila" }, persona(r, 20)),
+      h("div", { class: "tp-fila texto-suave" }, icono("calendario", 13),
+        p.fecha_fin ? `Término ${fechaCorta(p.fecha_fin)}` : "Sin fecha de término")),
     h("div", { class: "tp-progreso" },
       h("span", { class: "barra" }, h("span", { style: { width: `${pr.pct}%` } })),
-      h("span", { class: "texto-suave" }, `${pr.hechas}/${pr.total} · ${pr.pct}%`)),
-    vencidas ? h("div", { class: "tp-alerta" }, `${vencidas} tarea${vencidas > 1 ? "s" : ""} vencida${vencidas > 1 ? "s" : ""}`) : null));
+      h("span", { class: "texto-suave" }, `${pr.hechas}/${pr.total} tareas`)),
+    vencidas ? h("div", { class: "tp-alerta" }, icono("alerta", 13), `${vencidas} tarea${vencidas > 1 ? "s" : ""} vencida${vencidas > 1 ? "s" : ""}`) : null);
 }
 
 export function vistaProyecto(id) {
   const p = proyecto(id);
-  if (!p) return h("div", { class: "pagina" }, cabecera("🤷", "Proyecto no encontrado"), h("p", {}, h("a", { href: "#/proyectos" }, "Volver a proyectos")));
-
-  const botonIcono = h("button", { class: "pagina-icono btn-emoji grande", type: "button", "aria-label": "Cambiar ícono" }, p.icono || "📁");
-  botonIcono.addEventListener("click", () => elegirEmoji(botonIcono, (e) => actualizar("proyectos", id, { icono: e }).catch(() => {})));
+  if (!p) return h("div", { class: "pagina" }, cabecera("", "Proyecto no encontrado"), h("p", {}, h("a", { href: "#/proyectos" }, "Volver a proyectos")));
 
   const titulo = h("input", { class: "pagina-titulo input-titulo", value: p.nombre, "aria-label": "Nombre del proyecto" });
   const guardarTitulo = () => { const v = titulo.value.trim(); if (v && v !== proyecto(id)?.nombre) actualizar("proyectos", id, { nombre: v }).catch(() => {}); };
@@ -561,11 +563,9 @@ export function vistaProyecto(id) {
     },
   }, icono("basura", 14), "Eliminar");
 
-  return h("div", { class: "pagina ancha portada-proyecto" },
+  return h("div", { class: "pagina ancha" },
     h("nav", { class: "migas", "aria-label": "Ruta" }, h("a", { href: "#/proyectos" }, "Proyectos"), " / ", p.nombre),
-    h("div", { class: "portada plano", "data-color": colorProyecto(p), "aria-hidden": "true" }),
-    h("header", { class: "pagina-cab" }, botonIcono, h("div", { class: "relleno" }), borrar),
-    h("div", { class: "pagina-cab" }, titulo),
+    h("header", { class: "pagina-cab cab-proyecto" }, selloProyecto(p, 52), titulo, borrar),
     h("div", { class: "proyecto-info" },
       h("div", { class: "props" },
         prop("estado", "Estado", "check"), prop("responsable_id", "Responsable", "usuario"), prop("area", "Área", "personas"),
@@ -613,7 +613,7 @@ export function vistaMiembros() {
   };
 
   return h("div", { class: "pagina ancha" },
-    cabecera("👥", "Miembros"),
+    cabecera("Equipo", "Miembros"),
     h("p", { class: "texto-suave subtitulo" }, admin
       ? "Agrega aquí a cada persona del equipo. Luego ella crea su cuenta en la página con ese mismo correo."
       : "Personas del equipo. Solo un administrador puede agregar o editar miembros."),
@@ -681,7 +681,7 @@ export function vistaCorreos(contenedor) {
           n.error ? h("div", { class: "texto-suave error-txt" }, n.error) : null))))));
   }).catch((e) => cuerpo.replaceChildren(h("p", { class: "error-txt" }, e.message)));
   return h("div", { class: "pagina ancha" },
-    cabecera("✉️", "Correos enviados"),
+    cabecera("Administración", "Correos enviados"),
     h("p", { class: "texto-suave subtitulo" }, store.demo
       ? "En el modo demo no salen correos reales: aquí ves cuáles se habrían enviado."
       : "Los correos salen solos cada minuto. Si alguno muestra «error», pasa el mouse para ver el motivo."),

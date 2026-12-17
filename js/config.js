@@ -17,19 +17,23 @@ export default {
   nombre: "CUVI UFRO",
   descripcion: "Proyectos y tareas de la agrupación",
 
-  // Identidad visual (opcional). Cambia los colores o pon tu logo.
-  //  - logo: ruta a una imagen dentro del repositorio, por ejemplo
-  //    "img/logo.png" (súbela a la carpeta img/). Vacío = monograma.
-  //  - colores en formato #rrggbb. "primario" debe verse bien sobre blanco
-  //    (botones y enlaces); "oscuro" es el fondo de la barra lateral.
+  sigla: "CUVI",
+  nombreCompleto: "Capítulo Universitario de Vinculación Industrial",
+
+  // Identidad visual. Colores de la agrupación (formato #rrggbb):
+  //  - negro: barra lateral, botones y textos principales.
+  //  - dorado: color de acento (el óvalo arena de los banners).
+  //  - celeste: fondos suaves (el cielo de los banners).
+  //  - logo: déjalo vacío para usar el isotipo de CUVI en vector, o pon la
+  //    ruta de una imagen del repositorio, por ejemplo "img/logo.png".
   logo: "",
   marca: {
-    primario: "#1d5cae",
-    oscuro: "#0c2340",
-    acento: "#f2a516",
+    negro: "#141414",
+    dorado: "#dfc58c",
+    celeste: "#cbe5f1",
   },
-  lema: "Vinculación temprana entre la academia y la industria",
   mision: "Somos una agrupación universitaria respaldada por el Colegio de Ingenieros de Chile y CONDEFI, dedicada a potenciar la transición profesional de los estudiantes de los últimos años de Ingeniería Civil Industrial de la UFRO.",
+  vision: "Consolidarnos a nivel nacional como el modelo referente de vinculación temprana entre la academia y la industria, siendo la plataforma preferida por las empresas para conectar con el talento de vanguardia que está pronto a salir de Ingeniería Civil Industrial.",
 
   // Áreas / coordinaciones. Puedes cambiarlas cuando quieras.
   areas: [
@@ -41,14 +45,14 @@ export default {
     "I+D",
   ],
 
-  // Color de cada área (gris, cafe, naranjo, amarillo, verde, azul, morado,
-  // rosado o rojo). Las áreas que no estén aquí reciben uno automático.
+  // Color de la etiqueta de cada área (gris, cafe, naranjo, amarillo, verde,
+  // azul, morado, rosado o rojo). Las que no estén aquí quedan en gris.
   coloresAreas: {
-    "Directiva": "azul",
-    "Vinculación con empresas": "verde",
-    "Marketing y RRSS": "rosado",
-    "Eventos": "naranjo",
-    "Finanzas": "amarillo",
-    "I+D": "morado",
+    "Directiva": "gris",
+    "Vinculación con empresas": "azul",
+    "Marketing y RRSS": "amarillo",
+    "Eventos": "amarillo",
+    "Finanzas": "cafe",
+    "I+D": "azul",
   },
 };

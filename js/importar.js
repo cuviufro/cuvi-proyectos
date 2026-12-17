@@ -196,7 +196,7 @@ function analizar(st) {
       if (r && !m) sinPersona.set(r, (sinPersona.get(r) || 0) + 1);
       const [ini, fin] = leerRango(val(f, "fecha"));
       items.push({ fila: {
-        nombre, icono: "📁", estado: equivalente(val(f, "estado"), EQ_PROYECTO, ESTADOS_PROYECTO, "Planificación"),
+        nombre, estado: equivalente(val(f, "estado"), EQ_PROYECTO, ESTADOS_PROYECTO, "Planificación"),
         responsable_id: m?.id ?? null, area: val(f, "area") || null, fecha_inicio: ini, fecha_fin: fin,
         descripcion: val(f, "descripcion"), importado: true,
       } });
@@ -260,7 +260,7 @@ async function importar(analisis) {
       const ids = new Map();
       if (st.crearProyectos && analisis.nuevosProyectos.size) {
         const nuevos = await crearVarios("proyectos", [...analisis.nuevosProyectos.values()].map((nombre) => ({
-          nombre, icono: "📁", estado: "En curso", importado: true, descripcion: "Proyecto creado al importar tareas desde Notion.",
+          nombre, estado: "En curso", importado: true, descripcion: "Proyecto creado al importar tareas desde Notion.",
         })));
         nuevos.forEach((p) => ids.set(normalizar(p.nombre), p.id));
       }
@@ -284,8 +284,9 @@ async function importar(analisis) {
 
 export function vistaImportar() {
   const pagina = h("div", { class: "pagina ancha" },
-    h("header", { class: "pagina-cab" }, h("div", { class: "pagina-icono", "aria-hidden": "true" }, "📥"),
-      h("h1", { class: "pagina-titulo" }, "Importar desde Notion")),
+    h("header", { class: "pagina-cab cab-seccion" }, h("div", { class: "cab-textos" },
+      h("div", { class: "antetitulo" }, "Administración"),
+      h("h1", { class: "pagina-titulo" }, "Importar desde Notion"))),
     h("p", { class: "texto-suave subtitulo" }, "Trae las tareas o proyectos que el equipo tenía en Notion. Lo importado no envía correos."));
 
   if (!st) {
@@ -358,7 +359,7 @@ export function vistaImportar() {
 
   agregar(pagina, 
     h("div", { class: "importar-resumen" },
-      h("div", { class: "archivo-cargado" }, "📄 ", h("strong", {}, st.nombreArchivo), h("span", { class: "texto-suave" }, ` · ${st.csv.filas.length} filas`),
+      h("div", { class: "archivo-cargado" }, icono("lista", 16), h("strong", {}, st.nombreArchivo), h("span", { class: "texto-suave" }, ` · ${st.csv.filas.length} filas`),
         h("button", { class: "btn btn-chico btn-fantasma", type: "button", onclick: () => { st = null; repintar(); } }, "Elegir otro")),
       h("label", { class: "mapa-campo" }, h("span", {}, "El archivo contiene"), tipoSel)),
     h("h2", {}, "Columnas"),

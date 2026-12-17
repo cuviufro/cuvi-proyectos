@@ -1,7 +1,7 @@
 // Arranque, inicio de sesión, estructura de la página, rutas y tiempo real.
 import CONFIG from "./config.js";
 import { S, store, enCambios, aplicarCambioRemoto, esAdmin, repintar } from "./estado.js";
-import { h, icono, avatar, aviso, modal, cerrarPopover } from "./ui.js";
+import { h, icono, avatar, aviso, modal, cerrarPopover, isotipo, selloProyecto } from "./ui.js";
 import { mostrarPanel, cerrarPanel, tareaAbierta, refrescarPanel, nuevaTarea } from "./panel.js";
 import { vistaInicio, vistaTareas, vistaProyectos, vistaProyecto, vistaMiembros, vistaCorreos } from "./vistas.js";
 import { vistaImportar } from "./importar.js";
@@ -22,65 +22,43 @@ function cambiarTema() {
 }
 
 // ---------------------------------------------------------------------
-// Marca: colores de js/config.js y logo (imagen o monograma hexagonal)
+// Marca: colores de js/config.js y logo de CUVI
 // ---------------------------------------------------------------------
 (function aplicarMarca() {
   const m = CONFIG.marca || {};
   const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : null);
   const reglas = [];
-  if (hex(m.primario)) reglas.push(`html:not(.oscuro){--primario:${m.primario};--primario-txt:${m.primario};--primario-hover:color-mix(in srgb,${m.primario} 84%,#000);--primario-suave:color-mix(in srgb,${m.primario} 12%,transparent)}`);
-  if (hex(m.oscuro)) reglas.push(`html:not(.oscuro){--marca-oscuro:${m.oscuro}}html.oscuro{--marca-oscuro:color-mix(in srgb,${m.oscuro} 75%,#000)}`);
-  if (hex(m.acento)) reglas.push(`:root{--acento:${m.acento}}`);
+  if (hex(m.negro)) reglas.push(`:root{--negro:${m.negro}}`);
+  if (hex(m.dorado)) reglas.push(`:root{--dorado:${m.dorado}}`);
+  if (hex(m.celeste)) reglas.push(`:root{--celeste:${m.celeste}}`);
   if (reglas.length) document.head.append(h("style", {}, reglas.join("")));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta && hex(m.oscuro)) meta.content = m.oscuro;
+  if (meta && hex(m.negro)) meta.content = m.negro;
 })();
 
-const NS = "http://www.w3.org/2000/svg";
-function svg(tag, attrs, ...hijos) {
-  const el = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  hijos.forEach((c) => el.append(c));
-  return el;
+// Logo: isotipo + «CUVI» + nombre completo (o la imagen de config.logo).
+function logo({ sub = CONFIG.nombreCompleto, clase = "" } = {}) {
+  if (CONFIG.logo) return h("span", { class: `marca ${clase}` }, h("img", { class: "marca-img", src: CONFIG.logo, alt: CONFIG.nombre }));
+  return h("span", { class: `marca ${clase}` },
+    isotipo(),
+    h("span", { class: "marca-texto" },
+      h("strong", {}, CONFIG.sigla || CONFIG.nombre),
+      sub ? h("span", {}, sub) : null));
 }
-function logo(tam = 28) {
-  const caja = h("span", { class: "marca-logo", style: { width: `${tam}px`, height: `${tam}px` }, "aria-hidden": "true" });
-  if (CONFIG.logo) {
-    caja.append(h("img", { src: CONFIG.logo, alt: "" }));
-    return caja;
-  }
-  // Tuerca hexagonal (ingeniería) con la inicial.
-  const letra = svg("text", { x: "20", y: "26.5", "text-anchor": "middle", "font-size": "19", "font-weight": "800",
-    "font-family": "Plus Jakarta Sans, system-ui, sans-serif", style: "fill: var(--marca-oscuro)" });
-  letra.textContent = (CONFIG.nombre.trim()[0] || "C").toUpperCase();
-  caja.append(svg("svg", { viewBox: "0 0 40 40" },
-    svg("path", { d: "M20 2.5 35.2 11.25v17.5L20 37.5 4.8 28.75v-17.5z", style: "fill: var(--acento)" }),
-    svg("path", { d: "M20 7.5 30.8 13.75v12.5L20 32.5 9.2 26.25v-12.5z", fill: "none", style: "stroke: var(--marca-oscuro)", "stroke-opacity": "0.18", "stroke-width": "1.2" }),
-    letra));
-  return caja;
-}
-const marcaTexto = (sub) => h("span", { class: "marca-texto" }, h("strong", {}, CONFIG.nombre), sub ? h("span", {}, sub) : null);
-const nombreCorto = () => CONFIG.nombre.split(/\s+/)[0];
-
-function lemaHTML() {
-  // Resalta la última palabra del lema con el color de acento.
-  const txt = CONFIG.lema || CONFIG.descripcion || "";
-  const i = txt.lastIndexOf(" ");
-  return i > 0 ? [txt.slice(0, i + 1), h("em", {}, txt.slice(i + 1))] : [txt];
-}
+const nombreCorto = () => CONFIG.sigla || CONFIG.nombre.split(/\s+/)[0];
 
 // ---------------------------------------------------------------------
 // Pantallas de acceso
 // ---------------------------------------------------------------------
 function pantallaCentrada(...hijos) {
   raiz.replaceChildren(h("main", { class: "acceso" },
-    h("section", { class: "acceso-panel plano", "aria-label": `Sobre ${CONFIG.nombre}` },
-      h("div", { class: "marca-fila" }, logo(48), marcaTexto(CONFIG.descripcion)),
-      h("div", {},
-        h("p", { class: "acceso-lema" }, lemaHTML()),
+    h("section", { class: "acceso-panel", "aria-label": `Sobre ${CONFIG.nombre}` },
+      logo({ clase: "marca-grande" }),
+      h("div", { class: "acceso-texto" },
+        h("h1", { class: "acceso-titulo" }, "Misión"),
         CONFIG.mision ? h("p", { class: "acceso-mision" }, CONFIG.mision) : null),
-      h("div", { class: "acceso-sellos" },
-        ["Tareas y proyectos", "Tiempo real", "Avisos por correo"].map((t) => h("span", { class: "sello" }, t)))),
+      h("div", { class: "acceso-pie-marca" }, `${CONFIG.descripcion} · Ingeniería Civil Industrial · UFRO`),
+      h("div", { class: "acceso-ovalo", "aria-hidden": "true" })),
     h("div", { class: "acceso-lado" }, h("div", { class: "acceso-caja" }, ...hijos))));
 }
 
@@ -131,7 +109,7 @@ function pantallaIngreso(modo = "ingresar", mensaje = "") {
 
   const enlace = (txt, m) => h("button", { class: "enlace", type: "button", onclick: () => pantallaIngreso(m) }, txt);
   pantallaCentrada(
-    h("h2", {}, { ingresar: `Hola de nuevo 👋`, registro: `Únete a ${nombreCorto()}`, recuperar: "Recuperar contraseña", nueva: "Crea tu nueva contraseña" }[modo]),
+    h("h2", {}, { ingresar: "Ingresar", registro: `Únete a ${nombreCorto()}`, recuperar: "Recuperar contraseña", nueva: "Crea tu nueva contraseña" }[modo]),
     modo === "ingresar" || modo === "registro" ? h("div", { class: "pestanas acceso-tabs", role: "tablist" },
       h("button", { class: `pestana ${modo === "ingresar" ? "activa" : ""}`, role: "tab", type: "button", onclick: () => pantallaIngreso("ingresar") }, "Ingresar"),
       h("button", { class: `pestana ${modo === "registro" ? "activa" : ""}`, role: "tab", type: "button", onclick: () => pantallaIngreso("registro") }, "Crear cuenta"))
@@ -257,7 +235,7 @@ function pintarLateral() {
   const proyectosAbiertos = S.proyectos.filter((p) => !["Terminado", "Cancelado"].includes(p.estado));
 
   barraLateral.replaceChildren(...[
-    h("a", { class: "lateral-cab", href: "#/inicio", style: { textDecoration: "none" } }, logo(32), marcaTexto(CONFIG.descripcion)),
+    h("a", { class: "lateral-cab", href: "#/inicio", "aria-label": `${CONFIG.nombre}: inicio` }, logo({ sub: "UFRO · Proyectos y tareas" })),
     h("div", { class: "nav" },
       NAV.map(([href, txt, ic]) => item(href, txt, ic)),
       esAdmin() ? item("#/correos", "Correos", "correo") : null,
@@ -267,7 +245,7 @@ function pintarLateral() {
       proyectosAbiertos.length ? proyectosAbiertos.map((p) => h("a", {
         class: `nav-item sub ${ruta === `#/proyecto/${p.id}` ? "activo" : ""}`, href: `#/proyecto/${p.id}`,
         onclick: () => document.body.classList.remove("menu-abierto"),
-      }, h("span", { class: "nav-emoji" }, p.icono || "📁"), h("span", { class: "nav-txt" }, p.nombre)))
+      }, selloProyecto(p, 18), h("span", { class: "nav-txt" }, p.nombre)))
         : h("span", { class: "nav-vacio" }, "Sin proyectos activos")),
     h("div", { class: "relleno" }),
     store.demo ? h("div", { class: "nota mini" }, "Modo demo: datos de ejemplo") : null,

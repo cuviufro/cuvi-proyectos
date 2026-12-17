@@ -108,17 +108,15 @@ Si aparece un error sobre `pg_cron` o `pg_net`, actívalas en **Database → Ext
 - Los filtros y la vista elegida se recuerdan en cada navegador.
 - El punto verde arriba a la derecha indica que estás conectado en tiempo real; al lado aparecen las personas que tienen la página abierta.
 
-Las **áreas** (coordinaciones) y su color se cambian en `js/config.js` (`areas` y `coloresAreas`).
+Las **áreas** (coordinaciones) y el color de su etiqueta se cambian en `js/config.js` (`areas` y `coloresAreas`).
 
 ### Identidad visual
 
-En `js/config.js` puedes cambiar sin tocar código:
+La página usa la identidad de CUVI: el isotipo (red de nodos) en vector, negro, dorado arena y celeste, y las tipografías Roboto y Montserrat (licencia libre OFL, incluidas en `fonts/`). En `js/config.js` puedes ajustar sin tocar código:
 
-- `marca.primario` (botones y enlaces), `marca.oscuro` (barra lateral) y `marca.acento` (detalles en ámbar).
-- `logo`: sube tu logo a una carpeta `img/` del repositorio y escribe su ruta, por ejemplo `"img/logo.png"`. Si lo dejas vacío se usa el monograma hexagonal.
-- `lema` y `mision`: aparecen en la pantalla de ingreso y en el Inicio.
-
-La tipografía es Plus Jakarta Sans (licencia libre OFL, incluida en `fonts/`).
+- `marca.negro`, `marca.dorado` y `marca.celeste`.
+- `logo`: déjalo vacío para usar el isotipo en vector (`img/cuvi-isotipo.svg`), o pon la ruta de otra imagen del repositorio.
+- `mision` y `vision`: la misión aparece en la pantalla de ingreso.
 
 ## Límites del plan gratuito
 
@@ -150,7 +148,8 @@ js/store.js                conexión con Supabase (y modo demo)
 js/importar.js             importar CSV exportado desde Notion
 js/datos-cuvi.js           proyectos reales de CUVI (Notion)
 js/ui.js                   utilidades de interfaz
-fonts/                     tipografía Plus Jakarta Sans
+fonts/                     tipografías Roboto y Montserrat
+img/cuvi-isotipo.svg       isotipo de CUVI en vector
 js/vendor/supabase.js      librería oficial de Supabase (v2)
 supabase/01_esquema.sql    tablas, seguridad, avisos automáticos
 supabase/02_correos.sql    programación del envío de correos
