@@ -426,6 +426,8 @@ create policy comentarios_eliminar on public.comentarios for delete to authentic
 drop policy if exists notificaciones_ver on public.notificaciones;
 create policy notificaciones_ver on public.notificaciones for select to authenticated using (public.es_admin());
 
+-- (Por si el proyecto se creó sin «Grant API access to new tables automatically».)
+grant usage on schema public to anon, authenticated, service_role;
 -- Permisos de tabla (las políticas de arriba deciden qué filas).
 revoke all on public.miembros, public.proyectos, public.tareas, public.comentarios, public.notificaciones, public.coordinaciones from anon;
 grant select, insert, update, delete on public.miembros, public.proyectos, public.tareas, public.comentarios, public.coordinaciones to authenticated;
