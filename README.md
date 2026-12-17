@@ -88,6 +88,16 @@ Si aparece un error sobre `pg_cron` o `pg_net`, actívalas en **Database → Ext
 2. Comparte el enlace de la página. Cada persona pulsa **Crear cuenta** con **ese mismo correo**, lo confirma y entra.
 3. Los **administradores** pueden agregar o desactivar miembros, ver el registro de correos y eliminar cualquier tarea o proyecto. Los **miembros** crean y editan tareas y proyectos, y eliminan solo lo que ellos crearon.
 
+### 7. Traer los datos de Notion
+
+1. **Proyectos:** abre [`supabase/03_datos_notion.sql`](supabase/03_datos_notion.sql) en el **SQL Editor** y pulsa **Run**. Carga los 8 proyectos reales de CUVI que había en Notion (Congreso CEGID, Visitas Industriales, Hackaton Industrial, etc.) con su estado y fechas. Luego, en la página, asigna responsable y área a cada uno.
+2. **Personas:** agrega a los coordinadores en **Miembros** (paso 6) *antes* de importar tareas, con el mismo nombre que tienen en Notion, para que las tareas queden asignadas.
+3. **Tareas:** en Notion abre la base de datos de tareas → **••• → Exportar → Markdown y CSV**. Descomprime el .zip. En la página entra a **Importar de Notion** (solo administradores), elige el `.csv` (si hay dos, el que termina en `_all.csv`), revisa la vista previa y pulsa **Importar**.
+   - Reconoce columnas en español o inglés (Nombre/Estado/Responsable/Fecha de vencimiento/Proyecto/Prioridad…) y puedes corregir cuál columna va a cada campo.
+   - Convierte estados como «Sin empezar», «Por revisar» o «Listo», y fechas como «April 13, 2026» o «13/04/2026».
+   - Las tareas repetidas (mismo título y proyecto) se omiten, así que puedes repetir la importación sin duplicar.
+   - **Lo importado no envía correos.** Los avisos empiezan con los cambios que se hagan después.
+
 ---
 
 ## Uso diario
@@ -98,7 +108,17 @@ Si aparece un error sobre `pg_cron` o `pg_net`, actívalas en **Database → Ext
 - Los filtros y la vista elegida se recuerdan en cada navegador.
 - El punto verde arriba a la derecha indica que estás conectado en tiempo real; al lado aparecen las personas que tienen la página abierta.
 
-Las **áreas** (coordinaciones) se cambian en `js/config.js`, en la lista `areas`.
+Las **áreas** (coordinaciones) y su color se cambian en `js/config.js` (`areas` y `coloresAreas`).
+
+### Identidad visual
+
+En `js/config.js` puedes cambiar sin tocar código:
+
+- `marca.primario` (botones y enlaces), `marca.oscuro` (barra lateral) y `marca.acento` (detalles en ámbar).
+- `logo`: sube tu logo a una carpeta `img/` del repositorio y escribe su ruta, por ejemplo `"img/logo.png"`. Si lo dejas vacío se usa el monograma hexagonal.
+- `lema` y `mision`: aparecen en la pantalla de ingreso y en el Inicio.
+
+La tipografía es Plus Jakarta Sans (licencia libre OFL, incluida en `fonts/`).
 
 ## Límites del plan gratuito
 
@@ -127,9 +147,13 @@ js/vistas.js               inicio, tablero, tabla, calendario, proyectos, miembr
 js/panel.js                panel de tarea y ventanas de creación
 js/estado.js               datos en memoria y acciones
 js/store.js                conexión con Supabase (y modo demo)
+js/importar.js             importar CSV exportado desde Notion
+js/datos-cuvi.js           proyectos reales de CUVI (Notion)
 js/ui.js                   utilidades de interfaz
+fonts/                     tipografía Plus Jakarta Sans
 js/vendor/supabase.js      librería oficial de Supabase (v2)
 supabase/01_esquema.sql    tablas, seguridad, avisos automáticos
 supabase/02_correos.sql    programación del envío de correos
+supabase/03_datos_notion.sql  proyectos reales traídos desde Notion
 supabase/functions/enviar-correos/index.ts   función que envía los correos
 ```

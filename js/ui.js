@@ -1,4 +1,5 @@
 // Utilidades de interfaz: crear elementos, fechas, colores, menús, avisos.
+import CONFIG from "./config.js";
 
 export function h(tag, props, ...hijos) {
   const el = document.createElement(tag);
@@ -43,9 +44,13 @@ const P = {
   abajo: "M6 9l6 6 6-6",
   ojo: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6",
   editar: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
+  alerta: "M12 3 2 20h20zM12 10v4M12 17h.01",
+  reloj: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+  engranaje: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+  subir: "M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",
   usuario: "M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
 };
-export function icono(nombre, tam = 16) {
+export function icono(nombre, tam = 16, clase = "") {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("width", tam);
@@ -57,6 +62,7 @@ export function icono(nombre, tam = 16) {
   svg.setAttribute("stroke-linejoin", "round");
   svg.setAttribute("aria-hidden", "true");
   svg.classList.add("icono");
+  if (clase) svg.classList.add(clase);
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", P[nombre] || "");
   svg.append(path);
@@ -112,6 +118,7 @@ export const COLOR_VALOR = {
   "Baja": "gris", "Media": "amarillo", "Alta": "naranjo", "Urgente": "rojo",
   "Planificación": "gris", "En pausa": "amarillo", "Terminado": "verde", "Cancelado": "rojo",
   "admin": "morado", "miembro": "gris",
+  ...(CONFIG.coloresAreas || {}),
 };
 const PALETA = ["azul", "verde", "morado", "naranjo", "rosado", "cafe", "amarillo", "rojo"];
 export function colorDe(texto) {

@@ -44,10 +44,10 @@ export function vistaInicio() {
   const saludo = hora < 12 ? "Buenos días" : hora < 20 ? "Buenas tardes" : "Buenas noches";
 
   const stats = h("div", { class: "stats" },
-    stat(mias.length, "Tareas abiertas", ""),
-    stat(mias.filter((t) => tareaVencida(t)).length, "Vencidas", "rojo"),
-    stat(mias.filter((t) => { const n = diasHasta(t.fecha_limite); return n != null && n >= 0 && n <= 7; }).length, "Para esta semana", "azul"),
-    stat(hechasSemana, "Terminadas en 7 días", "verde"));
+    stat(mias.length, "Tareas abiertas", "", "lista"),
+    stat(mias.filter((t) => tareaVencida(t)).length, "Vencidas", "rojo", "alerta"),
+    stat(mias.filter((t) => { const n = diasHasta(t.fecha_limite); return n != null && n >= 0 && n <= 7; }).length, "Para esta semana", "azul", "reloj"),
+    stat(hechasSemana, "Terminadas en 7 días", "verde", "check"));
 
   const listas = grupos.map(([nombre, cond, color]) => {
     const ts = mias.filter(cond).sort(ordenFecha);
@@ -60,9 +60,16 @@ export function vistaInicio() {
   const lidero = S.proyectos.filter((p) => p.responsable_id === S.yo.id && !["Terminado", "Cancelado"].includes(p.estado));
   const recientes = [...S.tareas].sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || "")).slice(0, 8);
 
+  const fechaHoy = new Date().toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long" });
+  const pendientes = mias.length;
   return h("div", { class: "pagina" },
-    cabecera("👋", `${saludo}, ${S.yo.nombre.split(" ")[0]}`),
-    h("p", { class: "texto-suave subtitulo" }, "Esto es lo que tienes pendiente."),
+    h("header", { class: "hero plano" },
+      icono("engranaje", 200, "hero-deco"),
+      h("div", { class: "hero-fecha" }, fechaHoy),
+      h("h1", {}, `${saludo}, ${S.yo.nombre.split(" ")[0]}`),
+      h("p", {}, pendientes
+        ? `Tienes ${pendientes} tarea${pendientes === 1 ? "" : "s"} abierta${pendientes === 1 ? "" : "s"}. ${CONFIG.lema || ""}`
+        : `Estás al día. ${CONFIG.lema || ""}`)),
     stats,
     h("div", { class: "inicio-grid" },
       h("div", {},
@@ -81,9 +88,14 @@ export function vistaInicio() {
         })))));
 }
 
-function stat(n, texto, color) {
-  return h("div", { class: `stat ${color ? `stat-${color}` : ""}` }, h("div", { class: "stat-n" }, n), h("div", { class: "stat-txt" }, texto));
+function stat(n, texto, color, ic) {
+  return h("div", { class: `stat ${color ? `stat-${color}` : ""}` },
+    ic ? h("span", { class: "stat-ic", "aria-hidden": "true" }, icono(ic, 18)) : null,
+    h("div", {}, h("div", { class: "stat-n" }, n), h("div", { class: "stat-txt" }, texto)));
 }
+
+// Color de portada de un proyecto: el de su área (o el de la marca).
+const colorProyecto = (p) => (p.area ? colorDe(p.area) : null);
 
 function filaTarea(t) {
   const p = proyecto(t.proyecto_id);
@@ -493,7 +505,8 @@ function tarjetaProyecto(p) {
   const abiertas = S.tareas.filter((t) => t.proyecto_id === p.id && t.estado !== "Hecha");
   const vencidas = abiertas.filter(tareaVencida).length;
   return h("button", { class: `tarjeta-proyecto ${S.destellos.has(p.id) ? "destello" : ""}`, type: "button", onclick: () => ir(`#/proyecto/${p.id}`) },
-    h("div", { class: "tp-icono" }, p.icono || "📁"),
+    h("div", { class: "tp-portada plano", "data-color": colorProyecto(p) }, h("div", { class: "tp-icono" }, p.icono || "📁")),
+    h("div", { class: "tp-cuerpo" },
     h("div", { class: "tp-nombre" }, p.nombre),
     h("div", { class: "tp-props" }, etiqueta(p.estado, "mini"), p.area ? etiqueta(p.area, "mini") : null),
     h("div", { class: "tp-fila" }, persona(r, 20)),
@@ -501,7 +514,7 @@ function tarjetaProyecto(p) {
     h("div", { class: "tp-progreso" },
       h("span", { class: "barra" }, h("span", { style: { width: `${pr.pct}%` } })),
       h("span", { class: "texto-suave" }, `${pr.hechas}/${pr.total} · ${pr.pct}%`)),
-    vencidas ? h("div", { class: "tp-alerta" }, `${vencidas} tarea${vencidas > 1 ? "s" : ""} vencida${vencidas > 1 ? "s" : ""}`) : null);
+    vencidas ? h("div", { class: "tp-alerta" }, `${vencidas} tarea${vencidas > 1 ? "s" : ""} vencida${vencidas > 1 ? "s" : ""}`) : null));
 }
 
 export function vistaProyecto(id) {
@@ -548,9 +561,11 @@ export function vistaProyecto(id) {
     },
   }, icono("basura", 14), "Eliminar");
 
-  return h("div", { class: "pagina ancha" },
+  return h("div", { class: "pagina ancha portada-proyecto" },
     h("nav", { class: "migas", "aria-label": "Ruta" }, h("a", { href: "#/proyectos" }, "Proyectos"), " / ", p.nombre),
-    h("header", { class: "pagina-cab" }, botonIcono, titulo, h("div", { class: "relleno" }), borrar),
+    h("div", { class: "portada plano", "data-color": colorProyecto(p), "aria-hidden": "true" }),
+    h("header", { class: "pagina-cab" }, botonIcono, h("div", { class: "relleno" }), borrar),
+    h("div", { class: "pagina-cab" }, titulo),
     h("div", { class: "proyecto-info" },
       h("div", { class: "props" },
         prop("estado", "Estado", "check"), prop("responsable_id", "Responsable", "usuario"), prop("area", "Área", "personas"),

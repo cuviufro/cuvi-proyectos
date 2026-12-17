@@ -4,6 +4,7 @@ import { S, store, enCambios, aplicarCambioRemoto, esAdmin, repintar } from "./e
 import { h, icono, avatar, aviso, modal, cerrarPopover } from "./ui.js";
 import { mostrarPanel, cerrarPanel, tareaAbierta, refrescarPanel, nuevaTarea } from "./panel.js";
 import { vistaInicio, vistaTareas, vistaProyectos, vistaProyecto, vistaMiembros, vistaCorreos } from "./vistas.js";
+import { vistaImportar } from "./importar.js";
 
 const raiz = document.getElementById("app");
 document.title = CONFIG.nombre;
@@ -20,16 +21,67 @@ function cambiarTema() {
   localStorage.setItem("cuvi-tema", oscuro ? "oscuro" : "claro");
 }
 
-const logo = (tam = 28) => h("span", { class: "logo", style: { width: `${tam}px`, height: `${tam}px`, fontSize: `${Math.round(tam * 0.5)}px` }, "aria-hidden": "true" },
-  CONFIG.nombre.trim()[0] || "C");
+// ---------------------------------------------------------------------
+// Marca: colores de js/config.js y logo (imagen o monograma hexagonal)
+// ---------------------------------------------------------------------
+(function aplicarMarca() {
+  const m = CONFIG.marca || {};
+  const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : null);
+  const reglas = [];
+  if (hex(m.primario)) reglas.push(`html:not(.oscuro){--primario:${m.primario};--primario-txt:${m.primario};--primario-hover:color-mix(in srgb,${m.primario} 84%,#000);--primario-suave:color-mix(in srgb,${m.primario} 12%,transparent)}`);
+  if (hex(m.oscuro)) reglas.push(`html:not(.oscuro){--marca-oscuro:${m.oscuro}}html.oscuro{--marca-oscuro:color-mix(in srgb,${m.oscuro} 75%,#000)}`);
+  if (hex(m.acento)) reglas.push(`:root{--acento:${m.acento}}`);
+  if (reglas.length) document.head.append(h("style", {}, reglas.join("")));
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta && hex(m.oscuro)) meta.content = m.oscuro;
+})();
+
+const NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, ...hijos) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  hijos.forEach((c) => el.append(c));
+  return el;
+}
+function logo(tam = 28) {
+  const caja = h("span", { class: "marca-logo", style: { width: `${tam}px`, height: `${tam}px` }, "aria-hidden": "true" });
+  if (CONFIG.logo) {
+    caja.append(h("img", { src: CONFIG.logo, alt: "" }));
+    return caja;
+  }
+  // Tuerca hexagonal (ingeniería) con la inicial.
+  const letra = svg("text", { x: "20", y: "26.5", "text-anchor": "middle", "font-size": "19", "font-weight": "800",
+    "font-family": "Plus Jakarta Sans, system-ui, sans-serif", style: "fill: var(--marca-oscuro)" });
+  letra.textContent = (CONFIG.nombre.trim()[0] || "C").toUpperCase();
+  caja.append(svg("svg", { viewBox: "0 0 40 40" },
+    svg("path", { d: "M20 2.5 35.2 11.25v17.5L20 37.5 4.8 28.75v-17.5z", style: "fill: var(--acento)" }),
+    svg("path", { d: "M20 7.5 30.8 13.75v12.5L20 32.5 9.2 26.25v-12.5z", fill: "none", style: "stroke: var(--marca-oscuro)", "stroke-opacity": "0.18", "stroke-width": "1.2" }),
+    letra));
+  return caja;
+}
+const marcaTexto = (sub) => h("span", { class: "marca-texto" }, h("strong", {}, CONFIG.nombre), sub ? h("span", {}, sub) : null);
+const nombreCorto = () => CONFIG.nombre.split(/\s+/)[0];
+
+function lemaHTML() {
+  // Resalta la última palabra del lema con el color de acento.
+  const txt = CONFIG.lema || CONFIG.descripcion || "";
+  const i = txt.lastIndexOf(" ");
+  return i > 0 ? [txt.slice(0, i + 1), h("em", {}, txt.slice(i + 1))] : [txt];
+}
 
 // ---------------------------------------------------------------------
 // Pantallas de acceso
 // ---------------------------------------------------------------------
 function pantallaCentrada(...hijos) {
-  raiz.replaceChildren(h("main", { class: "acceso" }, h("div", { class: "acceso-caja" },
-    h("div", { class: "acceso-marca" }, logo(40), h("div", {}, h("h1", {}, CONFIG.nombre), h("p", { class: "texto-suave" }, CONFIG.descripcion))),
-    ...hijos)));
+  raiz.replaceChildren(h("main", { class: "acceso" },
+    h("section", { class: "acceso-panel plano", "aria-label": `Sobre ${CONFIG.nombre}` },
+      h("div", { class: "marca-fila" }, logo(48), marcaTexto(CONFIG.descripcion)),
+      h("div", {},
+        h("p", { class: "acceso-lema" }, lemaHTML()),
+        CONFIG.mision ? h("p", { class: "acceso-mision" }, CONFIG.mision) : null),
+      h("div", { class: "acceso-sellos" },
+        ["Tareas y proyectos", "Tiempo real", "Avisos por correo"].map((t) => h("span", { class: "sello" }, t)))),
+    h("div", { class: "acceso-lado" }, h("div", { class: "acceso-caja" }, ...hijos))));
 }
 
 function pantallaCargando(texto = "Cargando…") {
@@ -79,10 +131,11 @@ function pantallaIngreso(modo = "ingresar", mensaje = "") {
 
   const enlace = (txt, m) => h("button", { class: "enlace", type: "button", onclick: () => pantallaIngreso(m) }, txt);
   pantallaCentrada(
+    h("h2", {}, { ingresar: `Hola de nuevo 👋`, registro: `Únete a ${nombreCorto()}`, recuperar: "Recuperar contraseña", nueva: "Crea tu nueva contraseña" }[modo]),
     modo === "ingresar" || modo === "registro" ? h("div", { class: "pestanas acceso-tabs", role: "tablist" },
       h("button", { class: `pestana ${modo === "ingresar" ? "activa" : ""}`, role: "tab", type: "button", onclick: () => pantallaIngreso("ingresar") }, "Ingresar"),
       h("button", { class: `pestana ${modo === "registro" ? "activa" : ""}`, role: "tab", type: "button", onclick: () => pantallaIngreso("registro") }, "Crear cuenta"))
-      : h("h2", {}, modo === "recuperar" ? "Recuperar contraseña" : "Crea tu nueva contraseña"),
+      : null,
     form,
     h("div", { class: "acceso-pie" },
       modo === "ingresar" ? enlace("¿Olvidaste tu contraseña?", "recuperar") : null,
@@ -94,8 +147,8 @@ function pantallaIngreso(modo = "ingresar", mensaje = "") {
 function pantallaDemo() {
   const personas = store.miembrosDemo();
   pantallaCentrada(
-    h("p", { class: "nota" }, h("strong", {}, "Modo demo. "), "La página aún no está conectada a Supabase, así que los datos son de ejemplo y se guardan solo en este navegador. Abre otra pestaña para ver los cambios en tiempo real."),
     h("h2", {}, "Entrar como…"),
+    h("p", { class: "nota" }, h("strong", {}, "Modo demo. "), "Aún no está conectada a Supabase: los proyectos son los reales de Notion, pero las personas y tareas son de ejemplo y se guardan solo en este navegador. Abre otra pestaña para ver los cambios en tiempo real."),
     h("div", { class: "lista-demo" }, personas.map((m) => h("button", {
       class: "demo-persona", type: "button",
       onclick: () => store.ingresar(m.email).catch((e) => aviso(e.message, "error")),
@@ -204,10 +257,11 @@ function pintarLateral() {
   const proyectosAbiertos = S.proyectos.filter((p) => !["Terminado", "Cancelado"].includes(p.estado));
 
   barraLateral.replaceChildren(...[
-    h("div", { class: "lateral-cab" }, logo(24), h("span", { class: "lateral-nombre" }, CONFIG.nombre)),
+    h("a", { class: "lateral-cab", href: "#/inicio", style: { textDecoration: "none" } }, logo(32), marcaTexto(CONFIG.descripcion)),
     h("div", { class: "nav" },
       NAV.map(([href, txt, ic]) => item(href, txt, ic)),
-      esAdmin() ? item("#/correos", "Correos", "correo") : null),
+      esAdmin() ? item("#/correos", "Correos", "correo") : null,
+      esAdmin() ? item("#/importar", "Importar de Notion", "subir") : null),
     h("div", { class: "nav-seccion" }, "Proyectos activos"),
     h("div", { class: "nav nav-proyectos" },
       proyectosAbiertos.length ? proyectosAbiertos.map((p) => h("a", {
@@ -286,6 +340,7 @@ function pintarContenido() {
     }
     case "miembros": vista = vistaMiembros(); titulo = "Miembros"; break;
     case "correos": vista = esAdmin() ? vistaCorreos() : vistaInicio(); titulo = "Correos"; break;
+    case "importar": vista = esAdmin() ? vistaImportar() : vistaInicio(); titulo = "Importar"; break;
     default: vista = vistaInicio(); titulo = "Inicio";
   }
   contenido.replaceChildren(vista);

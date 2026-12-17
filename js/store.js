@@ -1,5 +1,6 @@
 // Capa de datos: Supabase (real) o Demo (navegador). Ambas exponen lo mismo.
 import CONFIG from "./config.js";
+import { PROYECTOS_NOTION, descripcionNotion } from "./datos-cuvi.js";
 
 export const ESTADOS_TAREA = ["Por hacer", "En curso", "En revisión", "Bloqueada", "Hecha"];
 export const PRIORIDADES = ["Baja", "Media", "Alta", "Urgente"];
@@ -86,6 +87,16 @@ class SupabaseStore {
     if (error) throw traducir(error);
     return data;
   }
+  // Inserta muchas filas de una vez (importación), en tandas de 100.
+  async crearVarios(tabla, filas) {
+    const todas = [];
+    for (let i = 0; i < filas.length; i += 100) {
+      const { data, error } = await this.sb.from(tabla).insert(filas.slice(i, i + 100)).select();
+      if (error) throw traducir(error);
+      todas.push(...data);
+    }
+    return todas;
+  }
   async actualizar(tabla, id, cambios) {
     const { data, error } = await this.sb.from(tabla).update(cambios).eq("id", id).select().single();
     if (error) throw traducir(error);
@@ -139,7 +150,7 @@ class SupabaseStore {
 // ---------------------------------------------------------------------
 // Demo: datos en localStorage; otras pestañas se enteran al instante.
 // ---------------------------------------------------------------------
-const CLAVE = "cuvi-demo-v1";
+const CLAVE = "cuvi-demo-v2";
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 const ahora = () => new Date().toISOString();
 function diaRel(n) {
@@ -157,22 +168,31 @@ function datosDeEjemplo() {
     { nombre: "Ignacio Pérez", email: "ignacio@demo.cl", area: "Eventos", rol: "miembro" },
   ].map((x) => ({ id: uid(), activo: true, created_at: ahora(), ...x }));
   const [diego, camila, matias, valentina, ignacio] = m;
-  const p = [
-    { nombre: "Congreso CEGID 2027", icono: "🎤", area: "Eventos", estado: "En curso", responsable_id: ignacio.id, fecha_inicio: diaRel(-20), fecha_fin: diaRel(40), descripcion: "Organización del congreso anual con charlas y talleres para estudiantes de último año." },
-    { nombre: "Bolsa de prácticas", icono: "💼", area: "Vinculación con empresas", estado: "En curso", responsable_id: matias.id, fecha_inicio: diaRel(-10), fecha_fin: diaRel(60), descripcion: "Contactar empresas y publicar ofertas de práctica profesional." },
-    { nombre: "Campaña de difusión verano", icono: "📣", area: "Marketing y RRSS", estado: "Planificación", responsable_id: camila.id, fecha_inicio: diaRel(5), fecha_fin: diaRel(35), descripcion: "Contenido para Instagram y LinkedIn durante el verano." },
-  ].map((x) => ({ id: uid(), creado_por: diego.id, created_at: ahora(), updated_at: ahora(), ...x }));
-  const [congreso, bolsa, campana] = p;
+  // Proyectos reales de CUVI (Notion); las tareas son de ejemplo.
+  const lider = { "Visitas Industriales": matias, "Hackaton Industrial": ignacio, "Bolsa de Prácticas": matias,
+    "Actividad de convivencia": camila, "Reuniones": diego, "Congreso CEGID": ignacio,
+    "Taller “Técnicas de Negociación”": valentina, "Agrupación CUVI": diego };
+  const areaDe = { "Visitas Industriales": "Vinculación con empresas", "Hackaton Industrial": "I+D",
+    "Bolsa de Prácticas": "Vinculación con empresas", "Actividad de convivencia": "Eventos", "Reuniones": "Directiva",
+    "Congreso CEGID": "Eventos", "Taller “Técnicas de Negociación”": "Eventos", "Agrupación CUVI": "Directiva" };
+  const p = PROYECTOS_NOTION.map((x) => ({
+    id: uid(), nombre: x.nombre, icono: x.icono, estado: x.estado, area: areaDe[x.nombre] ?? null,
+    responsable_id: lider[x.nombre]?.id ?? null, fecha_inicio: x.fecha_inicio ?? null, fecha_fin: x.fecha_fin ?? null,
+    descripcion: descripcionNotion(x), creado_por: diego.id, created_at: ahora(), updated_at: ahora(),
+  }));
+  const P = Object.fromEntries(p.map((x) => [x.nombre, x]));
+  const visitas = P["Visitas Industriales"], hack = P["Hackaton Industrial"], bolsa = P["Bolsa de Prácticas"],
+    conv = P["Actividad de convivencia"], reun = P["Reuniones"];
   const t = [
-    ["Confirmar auditorio y fechas", congreso, ignacio, "Hecha", "Alta", -3],
-    ["Invitar a 5 expositores", congreso, diego, "En curso", "Urgente", 2],
-    ["Diseñar afiche del congreso", congreso, camila, "En revisión", "Media", 4],
-    ["Cotizar coffee break", congreso, valentina, "Por hacer", "Media", 9],
-    ["Lista de empresas objetivo", bolsa, matias, "Hecha", "Alta", -6],
-    ["Enviar correos a empresas", bolsa, matias, "En curso", "Alta", 1],
-    ["Formulario de postulación", bolsa, diego, "Por hacer", "Baja", 12],
-    ["Calendario de publicaciones", campana, camila, "Por hacer", "Media", 7],
-    ["Fotos del equipo", campana, ignacio, "Bloqueada", "Baja", -1],
+    ["Contactar plantas para visitas del semestre", visitas, matias, "En curso", "Alta", 2],
+    ["Coordinar bus y seguro para la visita", visitas, valentina, "Por hacer", "Media", 9],
+    ["Formulario de inscripción a la visita", visitas, diego, "En revisión", "Media", 4],
+    ["Definir desafío con empresa patrocinadora", hack, diego, "Bloqueada", "Urgente", -1],
+    ["Bases y jurado de la Hackaton", hack, diego, "Por hacer", "Alta", 12],
+    ["Actualizar lista de empresas para prácticas", bolsa, matias, "Hecha", "Alta", -6],
+    ["Publicar ofertas de práctica en RRSS", bolsa, camila, "Por hacer", "Baja", 15],
+    ["Elegir lugar y fecha de la convivencia", conv, diego, "Por hacer", "Media", 7],
+    ["Acta de la reunión de coordinadores", reun, diego, "Hecha", "Media", -3],
     ["Rendición de gastos del semestre", null, valentina, "Por hacer", "Alta", 0],
   ].map(([titulo, proy, resp, estado, prioridad, dias], i) => ({
     id: uid(), titulo, descripcion: "", proyecto_id: proy?.id ?? null, area: proy?.area ?? resp.area,
@@ -259,6 +279,11 @@ class DemoStore {
     this._emitir({ tipo: "cambio", tabla, evento: "INSERT", nuevo: nueva, viejo: null });
     return nueva;
   }
+  async crearVarios(tabla, filas) {
+    const r = [];
+    for (const f of filas) r.push(await this.crear(tabla, f));
+    return r;
+  }
   async actualizar(tabla, id, cambios) {
     const d = this._leer();
     const i = d[tabla].findIndex((x) => x.id === id);
@@ -295,6 +320,7 @@ class DemoStore {
 
   // Imita los triggers de la base de datos para mostrar qué correos saldrían.
   _simularCorreos(d, tabla, viejo, nuevo, yo) {
+    if (!viejo && nuevo.importado) return; // importado: sin correos, igual que en la base de datos
     const avisar = (tipo, miembroId, extra = {}) => {
       const m = d.miembros.find((x) => x.id === miembroId);
       if (!m || m.id === yo?.id) return;

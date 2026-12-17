@@ -72,6 +72,13 @@ function destellar(id) {
 // ---------------------------------------------------------------------
 // Acciones (se aplican al tiro en pantalla y luego se guardan)
 // ---------------------------------------------------------------------
+export async function crearVarios(tabla, filas) {
+  const nuevas = await store.crearVarios(tabla, filas);
+  nuevas.forEach((f) => ponerFila(tabla, f));
+  repintar();
+  return nuevas;
+}
+
 export async function crear(tabla, fila) {
   try {
     const nueva = await store.crear(tabla, fila);

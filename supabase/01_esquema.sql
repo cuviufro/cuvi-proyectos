@@ -32,6 +32,7 @@ create table if not exists public.proyectos (
   responsable_id  uuid references public.miembros (id) on delete set null,
   fecha_inicio    date,
   fecha_fin       date,
+  importado       boolean not null default false,
   creado_por      uuid references public.miembros (id) on delete set null,
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
@@ -50,10 +51,15 @@ create table if not exists public.tareas (
   responsable_id  uuid references public.miembros (id) on delete set null,
   fecha_limite    date,
   orden           double precision not null default 0,
+  importado       boolean not null default false,
   creado_por      uuid references public.miembros (id) on delete set null,
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
+-- Por si ya habías creado las tablas con una versión anterior.
+alter table public.proyectos add column if not exists importado boolean not null default false;
+alter table public.tareas    add column if not exists importado boolean not null default false;
+
 create index if not exists tareas_proyecto_idx    on public.tareas (proyecto_id);
 create index if not exists tareas_responsable_idx on public.tareas (responsable_id);
 create index if not exists tareas_fecha_idx       on public.tareas (fecha_limite);
@@ -203,7 +209,10 @@ declare
   v_resp_proyecto uuid;
 begin
   if tg_op = 'INSERT' then
-    perform public.encolar('tarea_asignada', new.responsable_id, v_datos);
+    -- Lo que viene de una importación (Notion) no genera correos.
+    if not new.importado then
+      perform public.encolar('tarea_asignada', new.responsable_id, v_datos);
+    end if;
     return new;
   end if;
 
@@ -247,6 +256,9 @@ declare
     'actor',        coalesce((select m.nombre from public.miembros m where m.id = public.mi_miembro_id()), 'Alguien del equipo')
   );
 begin
+  if tg_op = 'INSERT' and new.importado then
+    return new;  -- importado desde Notion: sin correo
+  end if;
   if tg_op = 'INSERT' or new.responsable_id is distinct from old.responsable_id then
     perform public.encolar('proyecto_asignado', new.responsable_id, v_datos);
   elsif new.estado is distinct from old.estado then
