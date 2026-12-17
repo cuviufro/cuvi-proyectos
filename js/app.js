@@ -297,7 +297,7 @@ function pintarContenido() {
   const top = contenido.scrollTop;
   const enfocado = document.activeElement;
   const editando = enfocado && contenido.contains(enfocado) && /INPUT|TEXTAREA/.test(enfocado.tagName) ? enfocado : null;
-  if (editando && editando.closest(".agregar, .pagina-cab, .proyecto-info, .filtros")) {
+  if (editando && editando.closest(".agregar, .pagina-cab, .proyecto-info, .filtros, .coord-tabla")) {
     // No repintar mientras alguien escribe en la página: se repinta al salir.
     editando.addEventListener("blur", () => setTimeout(repintar, 0), { once: true });
     pintarLateral();

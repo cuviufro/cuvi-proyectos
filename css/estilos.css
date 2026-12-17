@@ -679,6 +679,13 @@ body { background: var(--fondo); }
 .grupo-titulo { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
 .btn-primario { font-weight: 600; }
 
+/* Coordinaciones */
+.campo-tabla { border-color: transparent; background: transparent; height: 32px; }
+.campo-tabla:hover { background: var(--hover); }
+.campo-tabla:focus { background: var(--fondo); }
+.acciones-fila { white-space: nowrap; width: 1%; padding: 0 6px !important; }
+.btn-icono:disabled { opacity: 0.3; cursor: default; background: none; }
+
 /* Importar */
 .importar-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 8px; }
 .pasos { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; line-height: 1.5; }

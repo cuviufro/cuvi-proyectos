@@ -35,24 +35,21 @@ export default {
   mision: "Somos una agrupación universitaria respaldada por el Colegio de Ingenieros de Chile y CONDEFI, dedicada a potenciar la transición profesional de los estudiantes de los últimos años de Ingeniería Civil Industrial de la UFRO.",
   vision: "Consolidarnos a nivel nacional como el modelo referente de vinculación temprana entre la academia y la industria, siendo la plataforma preferida por las empresas para conectar con el talento de vanguardia que está pronto a salir de Ingeniería Civil Industrial.",
 
-  // Áreas / coordinaciones. Puedes cambiarlas cuando quieras.
+  // Coordinaciones iniciales. En la página real se editan desde
+  // Miembros → Coordinaciones (las guarda la base de datos); esta lista
+  // solo se usa en el modo demo y mientras la base no tenga ninguna.
   areas: [
-    "Directiva",
-    "Vinculación con empresas",
-    "Marketing y RRSS",
-    "Eventos",
+    "General",
+    "Proyectos",
+    "Actividades",
+    "Registros Universitarios",
+    "Innovación y Tecnología",
+    "Gestión Interna",
+    "Logística",
     "Finanzas",
-    "I+D",
+    "Marketing Digital",
+    "Redes Sociales",
+    "Comunicación",
+    "Vinculación con el Medio",
   ],
-
-  // Color de la etiqueta de cada área (gris, cafe, naranjo, amarillo, verde,
-  // azul, morado, rosado o rojo). Las que no estén aquí quedan en gris.
-  coloresAreas: {
-    "Directiva": "gris",
-    "Vinculación con empresas": "azul",
-    "Marketing y RRSS": "amarillo",
-    "Eventos": "amarillo",
-    "Finanzas": "cafe",
-    "I+D": "azul",
-  },
 };

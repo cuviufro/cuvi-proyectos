@@ -1,6 +1,7 @@
 // Estado compartido de la aplicación y acciones que modifican datos.
+import CONFIG from "./config.js";
 import { crearStore } from "./store.js";
-import { aviso, hoy, diasHasta } from "./ui.js";
+import { aviso, hoy, diasHasta, definirColorArea } from "./ui.js";
 
 export const store = crearStore();
 
@@ -9,6 +10,7 @@ export const S = {
   miembros: [],
   proyectos: [],
   tareas: [],
+  coordinaciones: [],
   enLinea: [],
   conectado: false,
   destellos: new Set(), // ids cambiados hace poco por otra persona
@@ -23,6 +25,12 @@ export const proyecto = (id) => S.proyectos.find((p) => p.id === id) || null;
 export const tarea = (id) => S.tareas.find((t) => t.id === id) || null;
 export const esAdmin = () => S.yo?.rol === "admin";
 export const miembrosActivos = () => S.miembros.filter((m) => m.activo);
+
+// Coordinaciones (se editan en Miembros → Coordinaciones). Si aún no hay
+// ninguna en la base, se usan las de js/config.js.
+export const coordinaciones = () => [...S.coordinaciones].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0) || a.nombre.localeCompare(b.nombre));
+export const nombresCoordinaciones = () => (S.coordinaciones.length ? coordinaciones().map((c) => c.nombre) : [...CONFIG.areas]);
+definirColorArea((nombre) => S.coordinaciones.find((c) => c.nombre === nombre)?.color);
 
 const lista = (tabla) => S[tabla];
 

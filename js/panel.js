@@ -1,8 +1,8 @@
 // Panel lateral de tarea, editores de propiedades y ventanas de creación.
-import CONFIG from "./config.js";
 import { ESTADOS_TAREA, PRIORIDADES, ESTADOS_PROYECTO } from "./store.js";
 import {
   S, store, miembro, proyecto, tarea, miembrosActivos, actualizar, crear, eliminar, alComentar, siguienteOrden, esAdmin,
+  nombresCoordinaciones,
 } from "./estado.js";
 import {
   h, icono, etiqueta, persona, avatar, elegir, abrirPopover, cerrarPopover, modal, confirmar, aviso, autoAltura,
@@ -17,7 +17,7 @@ export const opcionesMiembros = () => miembrosActivos().map((m) => ({ valor: m.i
 export const opcionesProyectos = () => S.proyectos
   .filter((p) => p.estado !== "Cancelado")
   .map((p) => ({ valor: p.id, nodo: h("span", { class: "persona" }, selloProyecto(p, 18), h("span", {}, p.nombre)), texto: p.nombre }));
-export const opcionesAreas = () => opcionesValor(CONFIG.areas);
+export const opcionesAreas = () => opcionesValor(nombresCoordinaciones());
 
 // Muestra el valor de una propiedad de tarea.
 export function valorPropiedad(t, campo) {
@@ -152,7 +152,7 @@ export function mostrarPanel(id) {
     ["fecha_limite", "Fecha límite", "calendario"],
     ["prioridad", "Prioridad", "filtro"],
     ["proyecto_id", "Proyecto", "carpeta"],
-    ["area", "Área", "personas"],
+    ["area", "Coordinación", "personas"],
   ];
 
   function refrescar() {
@@ -263,7 +263,7 @@ export function nuevaTarea(valores = {}) {
   const titulo = h("input", { class: "campo campo-grande", placeholder: "Nombre de la tarea", "aria-label": "Nombre de la tarea", required: true });
   const desc = autoAltura(h("textarea", { class: "campo", rows: 3, placeholder: "Descripción (opcional)", "aria-label": "Descripción" }));
   const props = h("div", { class: "props" });
-  const CAMPOS = [["estado", "Estado"], ["responsable_id", "Responsable"], ["fecha_limite", "Fecha límite"], ["prioridad", "Prioridad"], ["proyecto_id", "Proyecto"], ["area", "Área"]];
+  const CAMPOS = [["estado", "Estado"], ["responsable_id", "Responsable"], ["fecha_limite", "Fecha límite"], ["prioridad", "Prioridad"], ["proyecto_id", "Proyecto"], ["area", "Coordinación"]];
   function pintar() {
     props.replaceChildren(...CAMPOS.map(([campo, nombre]) => {
       const b = h("button", { class: "prop-valor", type: "button", "aria-label": `Elegir ${nombre.toLowerCase()}` }, valorPropiedad(v, campo));
@@ -319,7 +319,7 @@ export function nuevoProyecto(alCrear) {
   const nombre = h("input", { class: "campo campo-grande", placeholder: "Nombre del proyecto", "aria-label": "Nombre del proyecto" });
   const desc = autoAltura(h("textarea", { class: "campo", rows: 3, placeholder: "¿De qué se trata? (opcional)", "aria-label": "Descripción" }));
   const props = h("div", { class: "props" });
-  const CAMPOS = [["estado", "Estado"], ["responsable_id", "Responsable"], ["area", "Área"], ["fecha_inicio", "Inicio"], ["fecha_fin", "Término"]];
+  const CAMPOS = [["estado", "Estado"], ["responsable_id", "Responsable"], ["area", "Coordinación"], ["fecha_inicio", "Inicio"], ["fecha_fin", "Término"]];
   function pintar() {
     props.replaceChildren(...CAMPOS.map(([campo, n]) => {
       let contenido;

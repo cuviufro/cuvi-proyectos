@@ -42,6 +42,7 @@ const P = {
   izq: "M15 18l-6-6 6-6",
   der: "M9 18l6-6-6-6",
   abajo: "M6 9l6 6 6-6",
+  arriba: "M6 15l6-6 6 6",
   ojo: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6",
   editar: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
   alerta: "M12 3 2 20h20zM12 10v4M12 17h.01",
@@ -118,13 +119,16 @@ export const COLOR_VALOR = {
   "Baja": "gris", "Media": "azul", "Alta": "naranjo", "Urgente": "rojo",
   "Planificación": "gris", "En pausa": "amarillo", "Terminado": "verde", "Cancelado": "rojo",
   "admin": "amarillo", "miembro": "gris",
-  ...(CONFIG.coloresAreas || {}),
 };
 const PALETA = ["azul", "amarillo", "cafe", "gris", "verde"];
+let colorArea = () => null;
+export function definirColorArea(fn) { colorArea = fn; }
 export function colorDe(texto) {
   if (!texto) return "gris";
+  const deArea = colorArea(texto);
+  if (deArea) return deArea;
   if (COLOR_VALOR[texto]) return COLOR_VALOR[texto];
-  if (CONFIG.areas?.includes(texto)) return "gris";
+  if (CONFIG.areas?.includes(texto)) return "gris";  // coordinación aún sin color
   let n = 0;
   for (const c of texto) n = (n * 31 + c.charCodeAt(0)) >>> 0;
   return PALETA[n % PALETA.length];

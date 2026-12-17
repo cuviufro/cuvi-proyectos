@@ -2,7 +2,7 @@
 // (tareas o proyectos) y lo carga en la página. Solo para administradores.
 // Lo importado no envía correos (columna «importado»).
 import { ESTADOS_TAREA, PRIORIDADES, ESTADOS_PROYECTO } from "./store.js";
-import { S, crearVarios, siguienteOrden, repintar } from "./estado.js";
+import { S, crearVarios, siguienteOrden, repintar, nombresCoordinaciones } from "./estado.js";
 import { h, icono, etiqueta, persona, aviso, fechaCorta } from "./ui.js";
 
 // ---------------------------------------------------------------------
@@ -38,6 +38,19 @@ export function leerCSV(texto) {
 
 export const normalizar = (s = "") => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .replace(/[“”«»"]/g, '"').replace(/[‘’]/g, "'").toLowerCase().replace(/\s+/g, " ").trim();
+
+// "Coordinador de Finanzas", "Coordinación de Finanzas" o "finanzas" → "Finanzas"
+// (si existe esa coordinación). Si no se reconoce, se guarda el texto tal cual.
+export function coordinacionDe(texto) {
+  const t = String(texto || "").split(",")[0].trim();
+  if (!t) return null;
+  const limpio = (x) => normalizar(x).replace(/^coordinaci(on|ones)\s+(de\s+)?|^coordinador(a|es)?\s+(de\s+)?/, "").trim();
+  const buscado = limpio(t);
+  const encontrada = nombresCoordinaciones().find((n) => limpio(n) === buscado);
+  if (encontrada) return encontrada;
+  if (/^coordinador(a)?\s+general$/.test(normalizar(t))) return nombresCoordinaciones().find((n) => limpio(n) === "general") || "General";
+  return t;
+}
 
 // ---------------------------------------------------------------------
 // Fechas: ISO, dd/mm/aaaa, «April 13, 2026», «13 de abril de 2026», rangos con →
@@ -114,7 +127,7 @@ const CAMPOS = {
     ["fecha", "Fecha límite", ["fecha de vencimiento", "fecha limite", "vencimiento", "plazo", "fecha de entrega", "fecha", "due", "due date", "date"]],
     ["prioridad", "Prioridad", ["prioridad", "priority"]],
     ["proyecto", "Proyecto", ["proyecto", "proyectos", "project", "projects"]],
-    ["area", "Área", ["area", "coordinacion", "equipo", "team"]],
+    ["area", "Coordinación", ["area", "coordinacion", "coordinaciones", "coordinador", "rol", "equipo", "team"]],
     ["descripcion", "Descripción", ["descripcion", "texto", "notas", "detalle", "description", "notes"]],
   ],
   proyectos: [
@@ -122,7 +135,7 @@ const CAMPOS = {
     ["estado", "Estado", ["estado", "status"]],
     ["responsable", "Responsable", ["responsable", "lider", "encargado", "encargada", "owner", "persona", "personas", "assignee"]],
     ["fecha", "Plazo", ["plazo", "fechas", "fecha", "timeline", "dates", "date"]],
-    ["area", "Área", ["area", "coordinacion", "equipo", "team"]],
+    ["area", "Coordinación", ["area", "coordinacion", "coordinaciones", "coordinador", "rol", "equipo", "team"]],
     ["descripcion", "Descripción", ["descripcion", "texto", "notas", "resumen", "description", "notes"]],
   ],
 };
@@ -197,7 +210,7 @@ function analizar(st) {
       const [ini, fin] = leerRango(val(f, "fecha"));
       items.push({ fila: {
         nombre, estado: equivalente(val(f, "estado"), EQ_PROYECTO, ESTADOS_PROYECTO, "Planificación"),
-        responsable_id: m?.id ?? null, area: val(f, "area") || null, fecha_inicio: ini, fecha_fin: fin,
+        responsable_id: m?.id ?? null, area: coordinacionDe(val(f, "area")), fecha_inicio: ini, fecha_fin: fin,
         descripcion: val(f, "descripcion"), importado: true,
       } });
     }
@@ -226,7 +239,7 @@ function analizar(st) {
           titulo, estado: equivalente(val(f, "estado"), EQ_TAREA, ESTADOS_TAREA, "Por hacer"),
           prioridad: equivalente(val(f, "prioridad"), EQ_PRIORIDAD, PRIORIDADES, "Media"),
           responsable_id: m?.id ?? null, proyecto_id: proyectoId, fecha_limite: fin || ini,
-          area: val(f, "area") || (m?.area ?? null), descripcion: val(f, "descripcion").replace(/<br\s*\/?>/gi, "\n"),
+          area: coordinacionDe(val(f, "area")) || (m?.area ?? null), descripcion: val(f, "descripcion").replace(/<br\s*\/?>/gi, "\n"),
           importado: true,
         },
       });
@@ -334,7 +347,7 @@ export function vistaImportar() {
   const tabla = h("div", { class: "tabla-caja" }, h("table", { class: "tabla tabla-previa" },
     h("thead", {}, h("tr", {}, (st.tipo === "tareas"
       ? ["Título", "Estado", "Responsable", "Fecha", "Proyecto", "Prioridad"]
-      : ["Nombre", "Estado", "Responsable", "Inicio", "Término", "Área"]).map((t) => h("th", {}, h("span", { class: "th-btn" }, t))))),
+      : ["Nombre", "Estado", "Responsable", "Inicio", "Término", "Coordinación"]).map((t) => h("th", {}, h("span", { class: "th-btn" }, t))))),
     h("tbody", {}, muestra.map(({ fila, proyectoNombre, proyectoNuevo }) => st.tipo === "tareas"
       ? h("tr", {},
         h("td", {}, h("span", { class: "celda" }, fila.titulo)),

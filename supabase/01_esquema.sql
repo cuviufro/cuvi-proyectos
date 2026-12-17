@@ -73,6 +73,18 @@ create table if not exists public.comentarios (
 );
 create index if not exists comentarios_tarea_idx on public.comentarios (tarea_id);
 
+-- Coordinaciones de la agrupación (se editan desde la página: Miembros →
+-- Coordinaciones). Miembros, proyectos y tareas guardan el nombre en "area".
+create table if not exists public.coordinaciones (
+  id          uuid primary key default gen_random_uuid(),
+  nombre      text not null check (length(trim(nombre)) > 0),
+  color       text not null default 'gris'
+              check (color in ('gris', 'cafe', 'naranjo', 'amarillo', 'verde', 'azul', 'morado', 'rosado', 'rojo')),
+  orden       double precision not null default 0,
+  created_at  timestamptz not null default now()
+);
+create unique index if not exists coordinaciones_nombre_unico on public.coordinaciones (lower(nombre));
+
 -- Bandeja de salida de correos: la llenan los triggers y la vacía la
 -- Edge Function "enviar-correos".
 create table if not exists public.notificaciones (
@@ -165,6 +177,26 @@ end $$;
 drop trigger if exists comentarios_autor on public.comentarios;
 create trigger comentarios_autor before insert on public.comentarios
   for each row execute function public.tg_autor_comentario();
+
+-- Si se renombra una coordinación, se actualiza en todas partes; si se
+-- elimina, quienes la tenían quedan sin coordinación.
+create or replace function public.tg_coordinacion_cambio()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and new.nombre is distinct from old.nombre then
+    update public.miembros  set area = new.nombre where area = old.nombre;
+    update public.proyectos set area = new.nombre where area = old.nombre;
+    update public.tareas    set area = new.nombre where area = old.nombre;
+  elsif tg_op = 'DELETE' then
+    update public.miembros  set area = null where area = old.nombre;
+    update public.proyectos set area = null where area = old.nombre;
+    update public.tareas    set area = null where area = old.nombre;
+  end if;
+  return null;
+end $$;
+drop trigger if exists coordinaciones_cambio on public.coordinaciones;
+create trigger coordinaciones_cambio after update or delete on public.coordinaciones
+  for each row execute function public.tg_coordinacion_cambio();
 
 -- ---------------------------------------------------------------------
 -- Correos automáticos: los triggers dejan avisos en "notificaciones"
@@ -347,6 +379,13 @@ alter table public.proyectos      enable row level security;
 alter table public.tareas         enable row level security;
 alter table public.comentarios    enable row level security;
 alter table public.notificaciones enable row level security;
+alter table public.coordinaciones enable row level security;
+
+drop policy if exists coordinaciones_ver   on public.coordinaciones;
+drop policy if exists coordinaciones_admin on public.coordinaciones;
+create policy coordinaciones_ver   on public.coordinaciones for select to authenticated using (public.es_miembro());
+create policy coordinaciones_admin on public.coordinaciones for all    to authenticated
+  using (public.es_admin()) with check (public.es_admin());
 
 drop policy if exists miembros_ver    on public.miembros;
 drop policy if exists miembros_admin  on public.miembros;
@@ -388,10 +427,11 @@ drop policy if exists notificaciones_ver on public.notificaciones;
 create policy notificaciones_ver on public.notificaciones for select to authenticated using (public.es_admin());
 
 -- Permisos de tabla (las políticas de arriba deciden qué filas).
-revoke all on public.miembros, public.proyectos, public.tareas, public.comentarios, public.notificaciones from anon;
-grant select, insert, update, delete on public.miembros, public.proyectos, public.tareas, public.comentarios to authenticated;
+revoke all on public.miembros, public.proyectos, public.tareas, public.comentarios, public.notificaciones, public.coordinaciones from anon;
+grant select, insert, update, delete on public.miembros, public.proyectos, public.tareas, public.comentarios, public.coordinaciones to authenticated;
 grant select on public.notificaciones to authenticated;
-grant all on public.miembros, public.proyectos, public.tareas, public.comentarios, public.notificaciones to service_role;
+grant all on public.miembros, public.proyectos, public.tareas, public.comentarios, public.notificaciones, public.coordinaciones to service_role;
+revoke all on function public.tg_coordinacion_cambio() from public, anon, authenticated;
 
 revoke all on function public.tomar_notificaciones(int)  from public, anon, authenticated;
 revoke all on function public.encolar_recordatorios()     from public, anon, authenticated;
@@ -406,7 +446,7 @@ grant execute on function public.yo(), public.es_miembro(), public.es_admin(), p
 do $$
 declare t text;
 begin
-  foreach t in array array['miembros', 'proyectos', 'tareas', 'comentarios'] loop
+  foreach t in array array['miembros', 'proyectos', 'tareas', 'comentarios', 'coordinaciones'] loop
     if not exists (
       select 1 from pg_publication_tables
       where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
@@ -417,9 +457,31 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- PRIMER ADMINISTRADOR: cambia el correo y el nombre, y ejecuta.
--- (Después agregas al resto del equipo desde la página, en "Miembros".)
+-- Coordinaciones de CUVI (solo se agregan las que no existen; después se
+-- editan desde la página).
+-- ---------------------------------------------------------------------
+insert into public.coordinaciones (nombre, color, orden)
+values
+  ('General', 'gris', 1),
+  ('Proyectos', 'azul', 2),
+  ('Actividades', 'amarillo', 3),
+  ('Registros Universitarios', 'cafe', 4),
+  ('Innovación y Tecnología', 'verde', 5),
+  ('Gestión Interna', 'gris', 6),
+  ('Logística', 'azul', 7),
+  ('Finanzas', 'amarillo', 8),
+  ('Marketing Digital', 'cafe', 9),
+  ('Redes Sociales', 'verde', 10),
+  ('Comunicación', 'gris', 11),
+  ('Vinculación con el Medio', 'azul', 12)
+on conflict ((lower(nombre))) do nothing;
+
+-- ---------------------------------------------------------------------
+-- PRIMER ADMINISTRADOR (la cuenta de CUVI).
+-- Escribe aquí el correo de CUVI SOLO en el SQL Editor de Supabase, no en
+-- GitHub (el repositorio es público). Después agregas al resto del equipo
+-- desde la página, en «Miembros».
 -- ---------------------------------------------------------------------
 insert into public.miembros (email, nombre, area, rol)
-values ('CAMBIA_ESTE_CORREO@ejemplo.com', 'Tu nombre', 'Directiva', 'admin')
+values ('CORREO_DE_CUVI@ejemplo.com', 'CUVI UFRO', 'General', 'admin')
 on conflict ((lower(email))) do update set rol = 'admin', activo = true;

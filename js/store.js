@@ -19,6 +19,8 @@ function traducir(error) {
     [/Password should be at least/i, "La contraseña debe tener al menos 6 caracteres."],
     [/rate limit/i, "Demasiados intentos. Espera unos minutos y vuelve a intentar."],
     [/row-level security|permission denied/i, "No tienes permiso para hacer esto."],
+    [/coordinaciones_nombre_unico/i, "Ya existe una coordinación con ese nombre."],
+    [/duplicate key value.*miembros_email/i, "Ya hay un miembro con ese correo."],
     [/Failed to fetch|NetworkError/i, "Sin conexión con el servidor. Revisa tu internet."],
   ];
   for (const [re, txt] of tabla) if (re.test(m)) return new Error(txt);
@@ -73,13 +75,14 @@ class SupabaseStore {
   }
 
   async cargar() {
-    const [m, p, t] = await Promise.all([
+    const [m, p, t, c] = await Promise.all([
       this.sb.from("miembros").select("*").order("nombre"),
       this.sb.from("proyectos").select("*").order("created_at"),
       this.sb.from("tareas").select("*").order("orden").order("created_at"),
+      this.sb.from("coordinaciones").select("*").order("orden"),
     ]);
-    for (const r of [m, p, t]) if (r.error) throw traducir(r.error);
-    return { miembros: m.data, proyectos: p.data, tareas: t.data };
+    for (const r of [m, p, t, c]) if (r.error) throw traducir(r.error);
+    return { miembros: m.data, proyectos: p.data, tareas: t.data, coordinaciones: c.data };
   }
 
   async crear(tabla, fila) {
@@ -122,7 +125,7 @@ class SupabaseStore {
   // cb(tabla, tipo: 'INSERT'|'UPDATE'|'DELETE', nuevo, viejo)
   suscribir(cb, alEstado) {
     let canal = this.sb.channel("cuvi-datos");
-    for (const tabla of ["miembros", "proyectos", "tareas", "comentarios"]) {
+    for (const tabla of ["miembros", "proyectos", "tareas", "comentarios", "coordinaciones"]) {
       canal = canal.on("postgres_changes", { event: "*", schema: "public", table: tabla },
         (p) => cb(tabla, p.eventType, p.new, p.old));
     }
@@ -150,7 +153,7 @@ class SupabaseStore {
 // ---------------------------------------------------------------------
 // Demo: datos en localStorage; otras pestañas se enteran al instante.
 // ---------------------------------------------------------------------
-const CLAVE = "cuvi-demo-v2";
+const CLAVE = "cuvi-demo-v3";
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 const ahora = () => new Date().toISOString();
 function diaRel(n) {
@@ -161,20 +164,20 @@ function diaRel(n) {
 
 function datosDeEjemplo() {
   const m = [
-    { nombre: "Diego Oñate", email: "diego@demo.cl", area: "Directiva", rol: "admin" },
-    { nombre: "Camila Rojas", email: "camila@demo.cl", area: "Marketing y RRSS", rol: "miembro" },
-    { nombre: "Matías Fuentes", email: "matias@demo.cl", area: "Vinculación con empresas", rol: "miembro" },
+    { nombre: "Diego Oñate", email: "diego@demo.cl", area: "General", rol: "admin" },
+    { nombre: "Camila Rojas", email: "camila@demo.cl", area: "Redes Sociales", rol: "miembro" },
+    { nombre: "Matías Fuentes", email: "matias@demo.cl", area: "Vinculación con el Medio", rol: "miembro" },
     { nombre: "Valentina Soto", email: "valentina@demo.cl", area: "Finanzas", rol: "miembro" },
-    { nombre: "Ignacio Pérez", email: "ignacio@demo.cl", area: "Eventos", rol: "miembro" },
+    { nombre: "Ignacio Pérez", email: "ignacio@demo.cl", area: "Actividades", rol: "miembro" },
   ].map((x) => ({ id: uid(), activo: true, created_at: ahora(), ...x }));
   const [diego, camila, matias, valentina, ignacio] = m;
   // Proyectos reales de CUVI (Notion); las tareas son de ejemplo.
   const lider = { "Visitas Industriales": matias, "Hackaton Industrial": ignacio, "Bolsa de Prácticas": matias,
     "Actividad de convivencia": camila, "Reuniones": diego, "Congreso CEGID": ignacio,
     "Taller “Técnicas de Negociación”": valentina, "Agrupación CUVI": diego };
-  const areaDe = { "Visitas Industriales": "Vinculación con empresas", "Hackaton Industrial": "I+D",
-    "Bolsa de Prácticas": "Vinculación con empresas", "Actividad de convivencia": "Eventos", "Reuniones": "Directiva",
-    "Congreso CEGID": "Eventos", "Taller “Técnicas de Negociación”": "Eventos", "Agrupación CUVI": "Directiva" };
+  const areaDe = { "Visitas Industriales": "Vinculación con el Medio", "Hackaton Industrial": "Innovación y Tecnología",
+    "Bolsa de Prácticas": "Vinculación con el Medio", "Actividad de convivencia": "Actividades", "Reuniones": "General",
+    "Congreso CEGID": "Proyectos", "Taller “Técnicas de Negociación”": "Actividades", "Agrupación CUVI": "Gestión Interna" };
   const p = PROYECTOS_NOTION.map((x) => ({
     id: uid(), nombre: x.nombre, estado: x.estado, area: areaDe[x.nombre] ?? null,
     responsable_id: lider[x.nombre]?.id ?? null, fecha_inicio: x.fecha_inicio ?? null, fecha_fin: x.fecha_fin ?? null,
@@ -199,7 +202,9 @@ function datosDeEjemplo() {
     estado, prioridad, responsable_id: resp.id, fecha_limite: diaRel(dias), orden: i,
     creado_por: diego.id, created_at: ahora(), updated_at: ahora(),
   }));
-  return { miembros: m, proyectos: p, tareas: t, comentarios: [], notificaciones: [] };
+  const colores = ["gris", "azul", "amarillo", "cafe", "verde"];
+  const coordinaciones = CONFIG.areas.map((nombre, i) => ({ id: uid(), nombre, color: colores[i % colores.length], orden: i + 1, created_at: ahora() }));
+  return { miembros: m, proyectos: p, tareas: t, coordinaciones, comentarios: [], notificaciones: [] };
 }
 
 class DemoStore {
@@ -264,12 +269,16 @@ class DemoStore {
   }
   async cargar() {
     const d = this._leer();
-    return { miembros: d.miembros, proyectos: d.proyectos, tareas: d.tareas };
+    return { miembros: d.miembros, proyectos: d.proyectos, tareas: d.tareas, coordinaciones: d.coordinaciones ?? [] };
   }
 
   async crear(tabla, fila) {
     const d = this._leer();
     const yo = await this.yo();
+    if (tabla === "coordinaciones") {
+      if (yo?.rol !== "admin") throw new Error("Solo un administrador puede editar las coordinaciones.");
+      if (d.coordinaciones.some((c) => c.nombre.toLowerCase() === String(fila.nombre).toLowerCase())) throw new Error("Ya existe una coordinación con ese nombre.");
+    }
     const nueva = { id: uid(), created_at: ahora(), ...fila };
     if (tabla === "tareas" || tabla === "proyectos") Object.assign(nueva, { creado_por: yo?.id ?? null, updated_at: ahora() });
     if (tabla === "comentarios") nueva.autor_id = yo?.id ?? null;
@@ -291,10 +300,13 @@ class DemoStore {
     const viejo = d[tabla][i];
     const nuevo = { ...viejo, ...cambios };
     if ("updated_at" in viejo) nuevo.updated_at = ahora();
+    if (tabla === "coordinaciones" && (await this.yo())?.rol !== "admin") throw new Error("Solo un administrador puede editar las coordinaciones.");
     d[tabla][i] = nuevo;
     this._simularCorreos(d, tabla, viejo, nuevo, await this.yo());
+    const cambiados = tabla === "coordinaciones" && viejo.nombre !== nuevo.nombre ? this._renombrarArea(d, viejo.nombre, nuevo.nombre) : [];
     this._guardar(d);
     this._emitir({ tipo: "cambio", tabla, evento: "UPDATE", nuevo, viejo });
+    this._avisarCambiados(cambiados);
     return nuevo;
   }
   async eliminar(tabla, id) {
@@ -306,10 +318,33 @@ class DemoStore {
       throw new Error("No tienes permiso para eliminar esto (solo quien lo creó o un admin).");
     }
     d[tabla] = d[tabla].filter((x) => x.id !== id);
+    const cambiados = tabla === "coordinaciones" ? this._renombrarArea(d, fila.nombre, null) : [];
     if (tabla === "tareas") d.comentarios = d.comentarios.filter((c) => c.tarea_id !== id);
     if (tabla === "proyectos") d.tareas.forEach((t) => { if (t.proyecto_id === id) t.proyecto_id = null; });
     this._guardar(d);
     this._emitir({ tipo: "cambio", tabla, evento: "DELETE", nuevo: null, viejo: { id } });
+    this._avisarCambiados(cambiados);
+  }
+  // Igual que el trigger de la base: renombrar/eliminar una coordinación
+  // actualiza a miembros, proyectos y tareas.
+  _renombrarArea(d, antes, despues) {
+    const cambiados = [];
+    for (const tabla of ["miembros", "proyectos", "tareas"]) {
+      d[tabla] = d[tabla].map((x) => {
+        if (x.area !== antes) return x;
+        const nuevo = { ...x, area: despues, ...("updated_at" in x ? { updated_at: ahora() } : {}) };
+        cambiados.push({ tabla, nuevo, viejo: x });
+        return nuevo;
+      });
+    }
+    return cambiados;
+  }
+  _avisarCambiados(cambiados) {
+    for (const c of cambiados) {
+      const msg = { tipo: "cambio", tabla: c.tabla, evento: "UPDATE", nuevo: c.nuevo, viejo: c.viejo };
+      this._emitir(msg);
+      for (const cb of this.oyentes) cb(c.tabla, "UPDATE", c.nuevo, c.viejo);
+    }
   }
   async comentarios(tareaId) {
     return this._leer().comentarios.filter((c) => c.tarea_id === tareaId).sort((a, b) => a.created_at.localeCompare(b.created_at));

@@ -2,9 +2,9 @@
 
 Página web para gestionar los **proyectos y tareas** de la agrupación, con apariencia tipo Notion:
 
-- **Tareas** con estado, responsable, fecha límite, prioridad, proyecto, área, descripción y comentarios.
+- **Tareas** con estado, responsable, fecha límite, prioridad, proyecto, coordinación, descripción y comentarios.
 - Vistas de **tablero** (arrastrar y soltar), **tabla** (ordenar por columna y editar directo) y **calendario** (arrastrar a otro día).
-- **Filtros** por responsable, estado, prioridad, área, proyecto y fecha; buscador; «Mis tareas»; «Ocultar hechas».
+- **Filtros** por responsable, estado, prioridad, coordinación, proyecto y fecha; buscador; «Mis tareas»; «Ocultar hechas».
 - **Proyectos** con avance (%), responsable, fechas y sus propias tareas.
 - **Tiempo real**: lo que cambia una persona aparece al instante en la pantalla de todas, y se ve quién está conectado.
 - **Correos automáticos** al responsable cuando le asignan una tarea o proyecto, cuando cambia su estado, fecha o prioridad, cuando comentan su tarea, el día antes del plazo y si se venció. Quien lidera un proyecto recibe un aviso cuando se termina una tarea.
@@ -30,7 +30,8 @@ Todo es gratis: la página vive en **GitHub Pages** y los datos en **Supabase** 
 2. **New project**: nombre `cuvi-proyectos`, región **South America (São Paulo)**, inventa una contraseña de base de datos y guárdala.
 3. Cuando el proyecto esté listo, ve a **SQL Editor → New query**.
 4. Abre el archivo [`supabase/01_esquema.sql`](supabase/01_esquema.sql), cópialo entero y pégalo.
-5. **Al final del archivo**, cambia `CAMBIA_ESTE_CORREO@ejemplo.com` y `Tu nombre` por **tu** correo y nombre (serás el primer administrador).
+5. **Al final del archivo**, cambia `CORREO_DE_CUVI@ejemplo.com` por el **correo de la cuenta de CUVI**: esa cuenta será el primer administrador. Escríbelo solo ahí, en el SQL Editor de Supabase; no lo guardes en el repositorio (es público).
+   El mismo archivo crea las 12 coordinaciones de CUVI (General, Proyectos, Actividades, … Vinculación con el Medio).
 6. Pulsa **Run**. Debe decir «Success». (Se puede volver a ejecutar sin perder datos.)
 
 ### 3. Configurar el inicio de sesión
@@ -84,13 +85,13 @@ Si aparece un error sobre `pg_cron` o `pg_net`, actívalas en **Database → Ext
 
 ### 6. Invitar al equipo
 
-1. En la página, entra a **Miembros → Agregar miembro** y escribe nombre, correo, área y rol de cada persona.
+1. Entra a la página con la cuenta de CUVI (pulsa **Crear cuenta** con el correo de CUVI la primera vez). En **Miembros → Agregar miembro** escribe nombre, correo, coordinación y rol de cada persona. Para hacer pruebas, agrega primero tu propio correo y entra con tu cuenta.
 2. Comparte el enlace de la página. Cada persona pulsa **Crear cuenta** con **ese mismo correo**, lo confirma y entra.
 3. Los **administradores** pueden agregar o desactivar miembros, ver el registro de correos y eliminar cualquier tarea o proyecto. Los **miembros** crean y editan tareas y proyectos, y eliminan solo lo que ellos crearon.
 
 ### 7. Traer los datos de Notion
 
-1. **Proyectos:** abre [`supabase/03_datos_notion.sql`](supabase/03_datos_notion.sql) en el **SQL Editor** y pulsa **Run**. Carga los 8 proyectos reales de CUVI que había en Notion (Congreso CEGID, Visitas Industriales, Hackaton Industrial, etc.) con su estado y fechas. Luego, en la página, asigna responsable y área a cada uno.
+1. **Proyectos:** abre [`supabase/03_datos_notion.sql`](supabase/03_datos_notion.sql) en el **SQL Editor** y pulsa **Run**. Carga los 8 proyectos reales de CUVI que había en Notion (Congreso CEGID, Visitas Industriales, Hackaton Industrial, etc.) con su estado y fechas. Luego, en la página, asigna responsable y coordinación a cada uno.
 2. **Personas:** agrega a los coordinadores en **Miembros** (paso 6) *antes* de importar tareas, con el mismo nombre que tienen en Notion, para que las tareas queden asignadas.
 3. **Tareas:** en Notion abre la base de datos de tareas → **••• → Exportar → Markdown y CSV**. Descomprime el .zip. En la página entra a **Importar de Notion** (solo administradores), elige el `.csv` (si hay dos, el que termina en `_all.csv`), revisa la vista previa y pulsa **Importar**.
    - Reconoce columnas en español o inglés (Nombre/Estado/Responsable/Fecha de vencimiento/Proyecto/Prioridad…) y puedes corregir cuál columna va a cada campo.
@@ -108,7 +109,7 @@ Si aparece un error sobre `pg_cron` o `pg_net`, actívalas en **Database → Ext
 - Los filtros y la vista elegida se recuerdan en cada navegador.
 - El punto verde arriba a la derecha indica que estás conectado en tiempo real; al lado aparecen las personas que tienen la página abierta.
 
-Las **áreas** (coordinaciones) y el color de su etiqueta se cambian en `js/config.js` (`areas` y `coloresAreas`).
+Las **coordinaciones** se editan en la página: **Miembros → Coordinaciones**. Un administrador puede agregarlas, cambiarles el nombre o el color, ordenarlas y eliminarlas. Si cambias un nombre, se actualiza solo en todas las personas, proyectos y tareas; si eliminas una, esas quedan «Sin coordinación». La lista de `areas` en `js/config.js` solo se usa en el modo demo.
 
 ### Identidad visual
 

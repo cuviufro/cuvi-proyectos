@@ -5,6 +5,7 @@ import { ESTADOS_TAREA, PRIORIDADES, ESTADOS_PROYECTO } from "./store.js";
 import {
   S, store, miembro, proyecto, tarea, miembrosActivos, actualizar, crear, eliminar, esAdmin, siguienteOrden,
   tareaVencida, progresoProyecto, preferencias, guardarPreferencias, filtrar, hayFiltros, FILTROS_VACIOS, repintar,
+  coordinaciones, nombresCoordinaciones,
 } from "./estado.js";
 import {
   h, icono, etiqueta, persona, avatar, elegir, modal, confirmar, aviso, autoAltura, debounce,
@@ -165,7 +166,7 @@ function barraFiltros(pref, guardar, { ocultar = [], total, visibles }) {
     ocultar.includes("responsable") ? null : boton("responsable", "Responsable", () => conNinguno(opcionesMiembros(), "Sin asignar")),
     boton("estado", "Estado", () => opcionesValor(ESTADOS_TAREA)),
     boton("prioridad", "Prioridad", () => opcionesValor(PRIORIDADES)),
-    boton("area", "Área", () => conNinguno(opcionesAreas(), "Sin área")),
+    boton("area", "Coordinación", () => conNinguno(opcionesAreas(), "Sin coordinación")),
     ocultar.includes("proyecto") ? null : boton("proyecto", "Proyecto", () => conNinguno(opcionesProyectos(), "Sin proyecto")),
     bFecha,
     toggle("ocultarHechas", "Ocultar hechas"),
@@ -177,7 +178,7 @@ function barraFiltros(pref, guardar, { ocultar = [], total, visibles }) {
 // TAREAS: tablero, tabla y calendario (se usa también dentro de Proyecto)
 // =====================================================================
 const VISTAS = [["tablero", "Tablero", "tablero"], ["tabla", "Tabla", "tabla"], ["calendario", "Calendario", "calendario"]];
-const AGRUPAR = [["estado", "Estado"], ["responsable_id", "Responsable"], ["prioridad", "Prioridad"], ["area", "Área"], ["proyecto_id", "Proyecto"]];
+const AGRUPAR = [["estado", "Estado"], ["responsable_id", "Responsable"], ["prioridad", "Prioridad"], ["area", "Coordinación"], ["proyecto_id", "Proyecto"]];
 
 export function bloqueTareas({ clave, base, fijo = {}, ocultar = [] }) {
   const pref = preferencias(clave, { vista: "tablero", agrupar: "estado", orden: { campo: "fecha_limite", dir: 1 }, filtros: {} });
@@ -226,8 +227,9 @@ function gruposDe(campo, tareas) {
     case "estado": return ESTADOS_TAREA.map((v) => ({ valor: v, nodo: etiqueta(v) }));
     case "prioridad": return [...PRIORIDADES].reverse().map((v) => ({ valor: v, nodo: etiqueta(v) }));
     case "area": {
-      const vals = [...CONFIG.areas, ...presentes("area").filter((a) => !CONFIG.areas.includes(a))];
-      return [...vals.map((v) => ({ valor: v, nodo: etiqueta(v) })), { valor: null, nodo: h("span", { class: "vacio" }, "Sin área") }];
+      const base = nombresCoordinaciones();
+      const vals = [...base, ...presentes("area").filter((a) => !base.includes(a))];
+      return [...vals.map((v) => ({ valor: v, nodo: etiqueta(v) })), { valor: null, nodo: h("span", { class: "vacio" }, "Sin coordinación") }];
     }
     case "responsable_id": {
       const ids = new Set([...miembrosActivos().map((m) => m.id), ...presentes("responsable_id")]);
@@ -369,7 +371,7 @@ function agregarEnLinea(valores) {
 // ---------------------------------------------------------------------
 const COLUMNAS = [
   ["titulo", "Nombre"], ["estado", "Estado"], ["responsable_id", "Responsable"], ["fecha_limite", "Fecha límite"],
-  ["prioridad", "Prioridad"], ["proyecto_id", "Proyecto"], ["area", "Área"], ["updated_at", "Editada"],
+  ["prioridad", "Prioridad"], ["proyecto_id", "Proyecto"], ["area", "Coordinación"], ["updated_at", "Editada"],
 ];
 const RANGO = {
   estado: (v) => ESTADOS_TAREA.indexOf(v), prioridad: (v) => PRIORIDADES.indexOf(v),
@@ -510,7 +512,7 @@ function tarjetaProyecto(p) {
       selloProyecto(p, 40),
       h("div", { class: "tp-titulos" },
         h("div", { class: "tp-nombre" }, p.nombre),
-        h("div", { class: "tp-area" }, p.area || "Sin área")),
+        h("div", { class: "tp-area" }, p.area || "Sin coordinación")),
       etiqueta(p.estado, "mini")),
     h("div", { class: "tp-meta" },
       h("div", { class: "tp-fila" }, persona(r, 20)),
@@ -568,7 +570,7 @@ export function vistaProyecto(id) {
     h("header", { class: "pagina-cab cab-proyecto" }, selloProyecto(p, 52), titulo, borrar),
     h("div", { class: "proyecto-info" },
       h("div", { class: "props" },
-        prop("estado", "Estado", "check"), prop("responsable_id", "Responsable", "usuario"), prop("area", "Área", "personas"),
+        prop("estado", "Estado", "check"), prop("responsable_id", "Responsable", "usuario"), prop("area", "Coordinación", "personas"),
         prop("fecha_inicio", "Inicio", "calendario"), prop("fecha_fin", "Término", "calendario"),
         h("div", { class: "prop" }, h("div", { class: "prop-nombre" }, icono("tablero", 15), "Avance"),
           h("div", { class: "prop-valor estatico" }, h("span", { class: "barra ancha" }, h("span", { style: { width: `${pr.pct}%` } })), ` ${pr.hechas}/${pr.total} tareas · ${pr.pct}%`))),
@@ -595,7 +597,7 @@ export function vistaMiembros() {
     return h("tr", { class: m.activo ? "" : "inactivo" },
       h("td", {}, persona(m, 24)),
       h("td", { class: "texto-suave" }, m.email),
-      celda("área", etiqueta(m.area), (b) => elegir(b, { opciones: opcionesAreas(), actual: m.area, alElegir: (v) => actualizar("miembros", m.id, { area: v }).catch(() => {}) })),
+      celda("coordinación", etiqueta(m.area), (b) => elegir(b, { opciones: opcionesAreas(), actual: m.area, alElegir: (v) => actualizar("miembros", m.id, { area: v }).catch(() => {}) })),
       celda("rol", etiqueta(m.rol), (b) => elegir(b, {
         opciones: opcionesValor(["admin", "miembro"]), actual: m.rol, permitirVacio: false,
         alElegir: (v) => {
@@ -612,16 +614,128 @@ export function vistaMiembros() {
         : h("span", { class: "texto-suave" }, m.activo ? "Activo" : "Inactivo")));
   };
 
+  const pref = preferencias("miembros", { pestana: "personas" });
+  const pestana = (id, txt, ic) => h("button", {
+    class: `pestana ${pref.pestana === id ? "activa" : ""}`, type: "button", role: "tab", "aria-selected": String(pref.pestana === id),
+    onclick: () => { pref.pestana = id; guardarPreferencias("miembros", pref); repintar(); },
+  }, icono(ic, 15), txt);
+  const enCoord = pref.pestana === "coordinaciones";
+
   return h("div", { class: "pagina ancha" },
     cabecera("Equipo", "Miembros"),
-    h("p", { class: "texto-suave subtitulo" }, admin
-      ? "Agrega aquí a cada persona del equipo. Luego ella crea su cuenta en la página con ese mismo correo."
-      : "Personas del equipo. Solo un administrador puede agregar o editar miembros."),
-    admin ? h("div", { class: "pestanas" }, h("div", { class: "pestanas-der" },
-      h("button", { class: "btn btn-primario btn-chico", type: "button", onclick: nuevoMiembro }, icono("mas", 14), "Agregar miembro"))) : null,
-    h("div", { class: "tabla-caja" }, h("table", { class: "tabla" },
-      h("thead", {}, h("tr", {}, ["Nombre", "Correo", "Área", "Rol", "Tareas abiertas", "Estado"].map((t) => h("th", { scope: "col" }, t)))),
+    h("p", { class: "texto-suave subtitulo" }, enCoord
+      ? (admin ? "Las coordinaciones de la agrupación. Si cambias un nombre, se actualiza en todas las personas, proyectos y tareas."
+        : "Las coordinaciones de la agrupación. Solo un administrador puede cambiarlas.")
+      : (admin ? "Agrega aquí a cada persona del equipo. Luego ella crea su cuenta en la página con ese mismo correo."
+        : "Personas del equipo. Solo un administrador puede agregar o editar miembros.")),
+    h("div", { class: "pestanas", role: "tablist" },
+      pestana("personas", `Personas (${S.miembros.filter((m) => m.activo).length})`, "personas"),
+      pestana("coordinaciones", `Coordinaciones (${nombresCoordinaciones().length})`, "tablero"),
+      admin ? h("div", { class: "pestanas-der" }, enCoord
+        ? h("button", { class: "btn btn-primario btn-chico", type: "button", onclick: nuevaCoordinacion }, icono("mas", 14), "Agregar coordinación")
+        : h("button", { class: "btn btn-primario btn-chico", type: "button", onclick: nuevoMiembro }, icono("mas", 14), "Agregar miembro")) : null),
+    enCoord ? tablaCoordinaciones(admin) : h("div", { class: "tabla-caja" }, h("table", { class: "tabla" },
+      h("thead", {}, h("tr", {}, ["Nombre", "Correo", "Coordinación", "Rol", "Tareas abiertas", "Estado"].map((t) => h("th", { scope: "col" }, t)))),
       h("tbody", {}, lista.map(fila)))));
+}
+
+// ---------------------------------------------------------------------
+// Coordinaciones: nombre, color y orden (solo admin edita)
+// ---------------------------------------------------------------------
+const COLORES = [["gris", "Gris"], ["azul", "Celeste"], ["amarillo", "Dorado"], ["cafe", "Café"], ["verde", "Verde"],
+  ["naranjo", "Naranjo"], ["morado", "Morado"], ["rosado", "Rosado"], ["rojo", "Rojo"]];
+
+function tablaCoordinaciones(admin) {
+  const lista = coordinaciones();
+  if (!lista.length) {
+    return h("div", { class: "vacio-grande" }, admin
+      ? "Aún no hay coordinaciones guardadas. Agrega la primera con «Agregar coordinación»."
+      : "Aún no hay coordinaciones guardadas.");
+  }
+  const usos = (nombre) => ({
+    miembros: S.miembros.filter((m) => m.area === nombre && m.activo).length,
+    proyectos: S.proyectos.filter((p) => p.area === nombre).length,
+    tareas: S.tareas.filter((t) => t.area === nombre && t.estado !== "Hecha").length,
+  });
+  const mover = (i, d) => {
+    const a = lista[i], b = lista[i + d];
+    if (!b) return;
+    let oa = a.orden ?? i, ob = b.orden ?? i + d;
+    if (oa === ob) { oa = i; ob = i + d; }
+    actualizar("coordinaciones", a.id, { orden: ob }).catch(() => {});
+    actualizar("coordinaciones", b.id, { orden: oa }).catch(() => {});
+  };
+  const fila = (c, i) => {
+    const u = usos(c.nombre);
+    let nombre;
+    if (admin) {
+      nombre = h("input", { class: "campo campo-tabla", value: c.nombre, "aria-label": `Nombre de la coordinación ${c.nombre}`, maxlength: "60" });
+      const guardar = () => {
+        const v = nombre.value.trim();
+        if (!v) { nombre.value = c.nombre; return; }
+        if (v !== c.nombre) actualizar("coordinaciones", c.id, { nombre: v }).then(() => aviso("Coordinación renombrada")).catch(() => { nombre.value = c.nombre; });
+      };
+      nombre.addEventListener("blur", guardar);
+      nombre.addEventListener("keydown", (e) => { if (e.key === "Enter") nombre.blur(); if (e.key === "Escape") { nombre.value = c.nombre; nombre.blur(); } });
+    } else nombre = h("span", { class: "celda" }, c.nombre);
+
+    const muestra = etiqueta(c.nombre, "mini");
+    let color = h("span", { class: "celda" }, muestra);
+    if (admin) {
+      color = h("button", { class: "celda", type: "button", "aria-label": `Cambiar color de ${c.nombre}` }, muestra);
+      color.addEventListener("click", () => elegir(color, {
+        opciones: COLORES.map(([v, t]) => ({ valor: v, nodo: h("span", { class: `etiqueta mini c-${v}` }, t), texto: t })),
+        actual: c.color, permitirVacio: false, alElegir: (v) => actualizar("coordinaciones", c.id, { color: v }).catch(() => {}),
+      }));
+    }
+    return h("tr", { class: S.destellos.has(c.id) ? "destello" : "" },
+      h("td", { class: "td-titulo" }, nombre),
+      h("td", {}, color),
+      h("td", { class: "texto-suave" }, u.miembros),
+      h("td", { class: "texto-suave" }, u.proyectos),
+      h("td", { class: "texto-suave" }, u.tareas),
+      admin ? h("td", { class: "acciones-fila" },
+        h("button", { class: "btn-icono", type: "button", "aria-label": `Subir ${c.nombre}`, title: "Subir", disabled: i === 0, onclick: () => mover(i, -1) }, icono("arriba", 15)),
+        h("button", { class: "btn-icono", type: "button", "aria-label": `Bajar ${c.nombre}`, title: "Bajar", disabled: i === lista.length - 1, onclick: () => mover(i, 1) }, icono("abajo", 15)),
+        h("button", {
+          class: "btn-icono", type: "button", "aria-label": `Eliminar ${c.nombre}`, title: "Eliminar",
+          onclick: async () => {
+            const total = u.miembros + u.proyectos + S.tareas.filter((t) => t.area === c.nombre).length;
+            const msg = total
+              ? `¿Eliminar «${c.nombre}»? ${u.miembros} persona(s), ${u.proyectos} proyecto(s) y sus tareas quedarán sin coordinación.`
+              : `¿Eliminar «${c.nombre}»?`;
+            if (await confirmar("Eliminar coordinación", msg)) eliminar("coordinaciones", c.id).then(() => aviso("Coordinación eliminada")).catch(() => {});
+          },
+        }, icono("basura", 15))) : null);
+  };
+  return h("div", { class: "tabla-caja coord-tabla" }, h("table", { class: "tabla" },
+    h("thead", {}, h("tr", {}, ["Coordinación", "Color", "Personas", "Proyectos", "Tareas abiertas", admin ? "" : null]
+      .filter((t) => t !== null).map((t) => h("th", { scope: "col" }, t)))),
+    h("tbody", {}, lista.map(fila))));
+}
+
+function nuevaCoordinacion() {
+  const nombre = h("input", { class: "campo", placeholder: "Ej.: Coordinación Académica", "aria-label": "Nombre de la coordinación", maxlength: "60" });
+  const boton = h("button", { class: "btn btn-primario", type: "button" }, "Agregar");
+  const enviar = async () => {
+    const v = nombre.value.trim();
+    if (!v) { nombre.focus(); return; }
+    boton.disabled = true;
+    const max = S.coordinaciones.reduce((m, c) => Math.max(m, Number(c.orden) || 0), 0);
+    try {
+      await crear("coordinaciones", { nombre: v, color: COLORES[S.coordinaciones.length % 5][0], orden: max + 1 });
+      m.cerrar();
+      aviso("Coordinación agregada");
+    } catch { boton.disabled = false; }
+  };
+  boton.addEventListener("click", enviar);
+  nombre.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); enviar(); } });
+  const m = modal({
+    titulo: "Nueva coordinación", ancho: 420,
+    cuerpo: h("div", { class: "form" }, h("label", { class: "etq" }, "Nombre", nombre)),
+    acciones: [h("button", { class: "btn", type: "button", onclick: () => m.cerrar() }, "Cancelar"), boton],
+  });
+  nombre.focus();
 }
 
 function nuevoMiembro() {
@@ -651,7 +765,7 @@ function nuevoMiembro() {
       h("label", { class: "etq" }, "Nombre", nombre),
       h("label", { class: "etq" }, "Correo", email),
       h("div", { class: "props" },
-        h("div", { class: "prop" }, h("div", { class: "prop-nombre" }, "Área"), bArea),
+        h("div", { class: "prop" }, h("div", { class: "prop-nombre" }, "Coordinación"), bArea),
         h("div", { class: "prop" }, h("div", { class: "prop-nombre" }, "Rol"), bRol))),
     acciones: [h("button", { class: "btn", type: "button", onclick: () => m.cerrar() }, "Cancelar"), boton],
   });
