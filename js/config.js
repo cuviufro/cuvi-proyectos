@@ -11,8 +11,8 @@
 //  ejemplo guardados solo en tu navegador (sirve para probarla).
 
 export default {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://lgyuowsibqaezfajzkzg.supabase.co",
+  supabaseAnonKey: "sb_publishable_J00EzMGZwZyOCk2eZJRxUw_ZKztiITa",
 
   nombre: "CUVI UFRO",
   descripcion: "Proyectos y tareas de la agrupación",
