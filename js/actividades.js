@@ -14,7 +14,7 @@
 //   2. Completa `carpeta` y `fotos`. Sin fotos, la tarjeta se muestra sin galería.
 //
 //  Opcionales: estado ("Terminado", "En curso"...), subtitulo, fecha,
-//  fechaFin, lugar y destacados.
+//  fechaFin, lugar, destacados y encuadre.
 //
 //  Privacidad: publica solo fotos de personas que estén de acuerdo en
 //  aparecer, y nunca escribas nombres de personas en los textos.
@@ -118,9 +118,23 @@ export const ACTIVIDADES = [
     id: "latam-santiago",
     titulo: "Visita industrial a LATAM",
     tipo: "Visita industrial",
+    estado: "Terminado",
     lugar: "Santiago",
     proyecto: "Visitas Industriales",
-    resumen: "Visita a LATAM, en Santiago, para conocer de cerca cómo trabaja la industria aérea.",
-    fotos: [],
+    resumen: "Visita a LATAM, en Santiago, para conocer de cerca cómo trabaja la industria aérea: el hangar, un motor, la cabina de mando y el interior de un avión.",
+    carpeta: "img/actividades/latam-santiago/",
+    encuadre: "center 48%", // parte visible de la primera foto en la tarjeta
+    fotos: [
+      { archivo: "hangar", titulo: "Frente al hangar de LATAM",
+        alt: "Grupo con gorro de LATAM y chaleco naranja frente a un gran hangar con el letrero de LATAM" },
+      { archivo: "cola-avion", titulo: "Llegada a LATAM",
+        alt: "Estudiantes junto a la cola de un avión con los colores de LATAM" },
+      { archivo: "turbina", titulo: "Un motor de avión de cerca",
+        alt: "Grupo con chaleco naranja delante de un gran motor de avión en exhibición" },
+      { archivo: "cabina", titulo: "En la cabina de mando",
+        alt: "Un estudiante con chaleco naranja sentado en la cabina de mando de un avión" },
+      { archivo: "interior-avion", titulo: "Dentro del avión",
+        alt: "Estudiantes con gorro de LATAM y chaleco naranja sonríen sentados dentro de un avión" },
+    ],
   },
 ];

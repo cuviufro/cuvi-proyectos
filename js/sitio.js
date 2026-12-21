@@ -350,7 +350,7 @@ function tarjetaProyecto(p) {
   const per = act ? fechaActividad(act) : periodo(p);
   return h("article", { class: `s-proyecto s-revelar ${conFotos ? "con-foto" : ""}` },
     conFotos ? h("button", { class: "s-proyecto-foto", type: "button", "aria-haspopup": "dialog", "aria-label": `Ver galería de ${act.titulo}, ${act.fotos.length} fotos`, onclick: () => abrirGaleria(act) },
-      h("img", { src: fuentesFoto.src(act, act.fotos[0], "m"), alt: "", loading: "lazy", decoding: "async" }),
+      h("img", { src: fuentesFoto.src(act, act.fotos[0], "m"), alt: "", loading: "lazy", decoding: "async", style: act.encuadre ? { objectPosition: act.encuadre } : {} }),
       h("span", {}, ic("camara"), `Ver galería · ${act.fotos.length} fotos`)) : null,
     h("div", { class: "s-proyecto-cab" },
       h("span", { class: "s-sello", "aria-hidden": "true" }, act ? ic(act.tipo === "Congreso" ? "pizarra" : "fabrica") : inicialesProyecto(p.nombre)),
