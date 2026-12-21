@@ -100,10 +100,10 @@ export const ACTIVIDADES = [
     fotos: [
       { archivo: "asmar-entrada", titulo: "Visita a ASMAR",
         alt: "Estudiantes con chaleco reflectante posan bajo el pórtico de entrada de ASMAR" },
-      { archivo: "equipo-a-bordo", titulo: "El equipo a bordo",
-        alt: "Cinco integrantes del equipo en la cubierta de un barco, junto a la bandera de Chile" },
-      { archivo: "planta-estanques", titulo: "Recorrido por la planta",
-        alt: "Cuatro estudiantes con casco y chaleco reflectante frente a grandes estanques metálicos" },
+      { archivo: "equipo-a-bordo", titulo: "A bordo del Huáscar, en Talcahuano",
+        alt: "Cinco integrantes del equipo en la cubierta del Huáscar, en Talcahuano, junto a la bandera de Chile" },
+      { archivo: "planta-estanques", titulo: "Visita a CCU",
+        alt: "Cuatro estudiantes con casco y chaleco reflectante frente a grandes estanques metálicos en la planta de CCU" },
     ],
   },
   {
