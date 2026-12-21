@@ -113,8 +113,10 @@ Si aparece un error sobre `pg_cron` o `pg_net`, actívalas en **Database → Ext
    - **Textos:** lema, presentación, misión, visión, correo de contacto, Instagram, LinkedIn y ubicación.
    - **Proyectos:** activa los que quieres mostrar y escribe un resumen corto para el público. Por defecto ninguno es público.
    - **Integrantes:** activa a quienes aparecen en «Nuestro equipo» y escribe su cargo. Se publica nombre, cargo, coordinación y, si los agregas, LinkedIn y foto. **El correo nunca se muestra.**
-   - **Patrocinadores:** nombre, sigla, descripción, sitio web y logo. Para el logo, sube la imagen a la carpeta `img/` del repositorio (por ejemplo `img/patrocinadores/fica.png`) y escribe esa ruta, o pega un enlace `https://…` a la imagen.
+   - **Patrocinadores:** nombre, sigla, descripción, sitio web y logo. Para el logo, sube la imagen a la carpeta `img/` del repositorio (por ejemplo `img/actividades/           fotos de las actividades (webp en 3 tamaños)
+img/patrocinadores/fica.png`) y escribe esa ruta, o pega un enlace `https://…` a la imagen.
 3. Abre la página principal y revisa. Los cambios se ven al recargar.
+4. **Actividades (galería):** las fotos están en `img/actividades/` y los textos en [`js/actividades.js`](js/actividades.js). Para sumar una actividad, envíale las fotos a Claude o sigue las instrucciones al inicio de ese archivo. Si una actividad indica `proyecto: "Visitas Industriales"`, ese proyecto muestra la foto de portada y un enlace a la galería, cuando está publicado. **Publica solo fotos de personas que aceptaron aparecer.**
 
 Seguridad: los visitantes no pueden leer las tablas. Solo llaman a la función `sitio_publico()`, que entrega únicamente lo marcado como público. Solo un administrador puede publicar o despublicar.
 
@@ -238,6 +240,8 @@ robots.txt, sitemap.xml    indicaciones para buscadores
 css/sitio.css              estilos del sitio público
 css/estilos.css            estilos de la intranet (claro y oscuro)
 js/sitio.js                sitio público
+js/actividades.js          galería de actividades (fotos y textos)
+js/carrusel.js             carrusel de fotos y visor ampliado
 js/sitio-admin.js          intranet → «Sitio web»
 js/config.js               ← lo único que hay que editar
 js/app.js                  inicio de sesión, menú, rutas, tiempo real
