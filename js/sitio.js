@@ -357,9 +357,10 @@ function tarjetaProyecto(p) {
       h("div", {}, txt ? h("span", { class: `s-estado ${clase}` }, txt) : null, h("h3", {}, p.nombre))),
     act?.subtitulo ? h("p", { class: "s-proyecto-sub" }, act.subtitulo) : null,
     h("p", { class: "s-proyecto-res" }, p.resumen || ""),
-    per || act?.lugar || p.area ? h("div", { class: "s-proyecto-pie" },
+    per || act?.lugar || act?.destacados || p.area ? h("div", { class: "s-proyecto-pie" },
       per ? h("span", {}, ic("calendario"), per) : null,
       act?.lugar ? h("span", {}, ic("ubicacion"), act.lugar) : null,
+      act && !per && !act.lugar && act.destacados ? h("span", {}, ic("personas"), act.destacados[0]) : null,
       p.area && !act ? h("span", {}, ic("red"), `Coordinación ${p.area}`) : null) : null);
 }
 
