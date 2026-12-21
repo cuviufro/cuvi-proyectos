@@ -96,7 +96,15 @@ export const ACTIVIDADES = [
     estado: "Terminado",
     proyecto: "Visitas Industriales",
     resumen: "Un proyecto de visitas que nos llevó a conocer tres empresas: Kunstmann, ASMAR y CCU.",
-    fotos: [],
+    carpeta: "img/actividades/visitas-cruzadas/",
+    fotos: [
+      { archivo: "asmar-entrada", titulo: "Visita a ASMAR",
+        alt: "Estudiantes con chaleco reflectante posan bajo el pórtico de entrada de ASMAR" },
+      { archivo: "equipo-a-bordo", titulo: "El equipo a bordo",
+        alt: "Cinco integrantes del equipo en la cubierta de un barco, junto a la bandera de Chile" },
+      { archivo: "planta-estanques", titulo: "Recorrido por la planta",
+        alt: "Cuatro estudiantes con casco y chaleco reflectante frente a grandes estanques metálicos" },
+    ],
   },
   {
     id: "latam-santiago",
