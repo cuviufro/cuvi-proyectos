@@ -21,6 +21,7 @@ function traducir(error) {
     [/row-level security|permission denied/i, "No tienes permiso para hacer esto."],
     [/coordinaciones_nombre_unico/i, "Ya existe una coordinación con ese nombre."],
     [/duplicate key value.*miembros_email/i, "Ya hay un miembro con ese correo."],
+    [/Solo un administrador puede publicar/i, "Solo un administrador puede publicar proyectos en el sitio."],
     [/Failed to fetch|NetworkError/i, "Sin conexión con el servidor. Revisa tu internet."],
   ];
   for (const [re, txt] of tabla) if (re.test(m)) return new Error(txt);
@@ -75,14 +76,21 @@ class SupabaseStore {
   }
 
   async cargar() {
-    const [m, p, t, c] = await Promise.all([
+    const [m, p, t, c, s, pa] = await Promise.all([
       this.sb.from("miembros").select("*").order("nombre"),
       this.sb.from("proyectos").select("*").order("created_at"),
       this.sb.from("tareas").select("*").order("orden").order("created_at"),
       this.sb.from("coordinaciones").select("*").order("orden"),
+      this.sb.from("sitio").select("*"),
+      this.sb.from("patrocinadores").select("*").order("orden"),
     ]);
     for (const r of [m, p, t, c]) if (r.error) throw traducir(r.error);
-    return { miembros: m.data, proyectos: p.data, tareas: t.data, coordinaciones: c.data };
+    // sitio y patrocinadores existen solo después de 04_sitio_publico.sql.
+    this.conSitio = !s.error && !pa.error;
+    return {
+      miembros: m.data, proyectos: p.data, tareas: t.data, coordinaciones: c.data,
+      sitio: this.conSitio ? s.data : [], patrocinadores: this.conSitio ? pa.data : [], conSitio: this.conSitio,
+    };
   }
 
   async crear(tabla, fila) {
@@ -125,7 +133,9 @@ class SupabaseStore {
   // cb(tabla, tipo: 'INSERT'|'UPDATE'|'DELETE', nuevo, viejo)
   suscribir(cb, alEstado) {
     let canal = this.sb.channel("cuvi-datos");
-    for (const tabla of ["miembros", "proyectos", "tareas", "comentarios", "coordinaciones"]) {
+    const tablas = ["miembros", "proyectos", "tareas", "comentarios", "coordinaciones"];
+    if (this.conSitio) tablas.push("sitio", "patrocinadores");
+    for (const tabla of tablas) {
       canal = canal.on("postgres_changes", { event: "*", schema: "public", table: tabla },
         (p) => cb(tabla, p.eventType, p.new, p.old));
     }
@@ -153,7 +163,8 @@ class SupabaseStore {
 // ---------------------------------------------------------------------
 // Demo: datos en localStorage; otras pestañas se enteran al instante.
 // ---------------------------------------------------------------------
-const CLAVE = "cuvi-demo-v3";
+export const CLAVE_DEMO = "cuvi-demo-v4";
+const CLAVE = CLAVE_DEMO;
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 const ahora = () => new Date().toISOString();
 function diaRel(n) {
@@ -162,14 +173,14 @@ function diaRel(n) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function datosDeEjemplo() {
+export function datosDeEjemplo() {
   const m = [
-    { nombre: "Diego Oñate", email: "diego@demo.cl", area: "General", rol: "admin" },
-    { nombre: "Camila Rojas", email: "camila@demo.cl", area: "Redes Sociales", rol: "miembro" },
-    { nombre: "Matías Fuentes", email: "matias@demo.cl", area: "Vinculación con el Medio", rol: "miembro" },
-    { nombre: "Valentina Soto", email: "valentina@demo.cl", area: "Finanzas", rol: "miembro" },
-    { nombre: "Ignacio Pérez", email: "ignacio@demo.cl", area: "Actividades", rol: "miembro" },
-  ].map((x) => ({ id: uid(), activo: true, created_at: ahora(), ...x }));
+    { nombre: "Diego Oñate", email: "diego@demo.cl", area: "General", rol: "admin", cargo: "Coordinador General" },
+    { nombre: "Camila Rojas", email: "camila@demo.cl", area: "Redes Sociales", rol: "miembro", cargo: "Coordinadora de Redes Sociales" },
+    { nombre: "Matías Fuentes", email: "matias@demo.cl", area: "Vinculación con el Medio", rol: "miembro", cargo: "Coordinador de Vinculación con el Medio" },
+    { nombre: "Valentina Soto", email: "valentina@demo.cl", area: "Finanzas", rol: "miembro", cargo: "Coordinadora de Finanzas" },
+    { nombre: "Ignacio Pérez", email: "ignacio@demo.cl", area: "Actividades", rol: "miembro", cargo: "Coordinador de Actividades" },
+  ].map((x) => ({ id: uid(), activo: true, publico: true, linkedin: null, foto_url: null, created_at: ahora(), ...x }));
   const [diego, camila, matias, valentina, ignacio] = m;
   // Proyectos reales de CUVI (Notion); las tareas son de ejemplo.
   const lider = { "Visitas Industriales": matias, "Hackaton Industrial": ignacio, "Bolsa de Prácticas": matias,
@@ -178,8 +189,15 @@ function datosDeEjemplo() {
   const areaDe = { "Visitas Industriales": "Vinculación con el Medio", "Hackaton Industrial": "Innovación y Tecnología",
     "Bolsa de Prácticas": "Vinculación con el Medio", "Actividad de convivencia": "Actividades", "Reuniones": "General",
     "Congreso CEGID": "Proyectos", "Taller “Técnicas de Negociación”": "Actividades", "Agrupación CUVI": "Gestión Interna" };
+  const resumen = {
+    "Visitas Industriales": "Visitas guiadas a plantas y empresas para conocer la ingeniería en terreno.",
+    "Hackaton Industrial": "Desafío de innovación en el que equipos de estudiantes proponen soluciones a problemas reales de la industria.",
+    "Bolsa de Prácticas": "Red de empresas y ofertas de práctica para estudiantes de los últimos años.",
+    "Taller “Técnicas de Negociación”": "Taller práctico de técnicas de negociación para estudiantes de Ingeniería Civil Industrial.",
+  };
   const p = PROYECTOS_NOTION.map((x) => ({
     id: uid(), nombre: x.nombre, estado: x.estado, area: areaDe[x.nombre] ?? null,
+    publico: x.nombre in resumen, resumen_publico: resumen[x.nombre] ?? null,
     responsable_id: lider[x.nombre]?.id ?? null, fecha_inicio: x.fecha_inicio ?? null, fecha_fin: x.fecha_fin ?? null,
     descripcion: descripcionNotion(x), creado_por: diego.id, created_at: ahora(), updated_at: ahora(),
   }));
@@ -204,7 +222,13 @@ function datosDeEjemplo() {
   }));
   const colores = ["gris", "azul", "amarillo", "cafe", "verde"];
   const coordinaciones = CONFIG.areas.map((nombre, i) => ({ id: uid(), nombre, color: colores[i % colores.length], orden: i + 1, created_at: ahora() }));
-  return { miembros: m, proyectos: p, tareas: t, coordinaciones, comentarios: [], notificaciones: [] };
+  const sitio = [{ id: 1, lema: null, descripcion: null, mision: CONFIG.mision, vision: CONFIG.vision, correo: null, instagram: null, linkedin: null, ubicacion: "Temuco, Región de La Araucanía", updated_at: ahora() }];
+  const patrocinadores = [
+    ["FICA UFRO", "Facultad de Ingeniería y Ciencias, Universidad de La Frontera", "Nuestra casa académica: la facultad donde estudian los integrantes de CUVI y que respalda nuestras actividades."],
+    ["Colegio de Ingenieros", "Colegio de Ingenieros de Chile", "La asociación gremial de la ingeniería chilena, que respalda a CUVI como capítulo universitario."],
+    ["CONDEFI", "Consejo de Decanos de Facultades de Ingeniería", "Red de facultades de ingeniería del país que impulsa la vinculación de los estudiantes con el mundo profesional."],
+  ].map(([sigla, nombre, descripcion], i) => ({ id: uid(), sigla, nombre, descripcion, sitio_web: null, logo_url: null, orden: i + 1, created_at: ahora() }));
+  return { miembros: m, proyectos: p, tareas: t, coordinaciones, comentarios: [], notificaciones: [], sitio, patrocinadores };
 }
 
 class DemoStore {
@@ -269,14 +293,15 @@ class DemoStore {
   }
   async cargar() {
     const d = this._leer();
-    return { miembros: d.miembros, proyectos: d.proyectos, tareas: d.tareas, coordinaciones: d.coordinaciones ?? [] };
+    return { miembros: d.miembros, proyectos: d.proyectos, tareas: d.tareas, coordinaciones: d.coordinaciones ?? [],
+      sitio: d.sitio ?? [], patrocinadores: d.patrocinadores ?? [], conSitio: true };
   }
 
   async crear(tabla, fila) {
     const d = this._leer();
     const yo = await this.yo();
+    this._soloAdmin(tabla, fila, yo);
     if (tabla === "coordinaciones") {
-      if (yo?.rol !== "admin") throw new Error("Solo un administrador puede editar las coordinaciones.");
       if (d.coordinaciones.some((c) => c.nombre.toLowerCase() === String(fila.nombre).toLowerCase())) throw new Error("Ya existe una coordinación con ese nombre.");
     }
     const nueva = { id: uid(), created_at: ahora(), ...fila };
@@ -300,7 +325,7 @@ class DemoStore {
     const viejo = d[tabla][i];
     const nuevo = { ...viejo, ...cambios };
     if ("updated_at" in viejo) nuevo.updated_at = ahora();
-    if (tabla === "coordinaciones" && (await this.yo())?.rol !== "admin") throw new Error("Solo un administrador puede editar las coordinaciones.");
+    this._soloAdmin(tabla, cambios, await this.yo());
     d[tabla][i] = nuevo;
     this._simularCorreos(d, tabla, viejo, nuevo, await this.yo());
     const cambiados = tabla === "coordinaciones" && viejo.nombre !== nuevo.nombre ? this._renombrarArea(d, viejo.nombre, nuevo.nombre) : [];
@@ -324,6 +349,13 @@ class DemoStore {
     this._guardar(d);
     this._emitir({ tipo: "cambio", tabla, evento: "DELETE", nuevo: null, viejo: { id } });
     this._avisarCambiados(cambiados);
+  }
+  // Igual que las reglas (RLS) de la base de datos.
+  _soloAdmin(tabla, cambios, yo) {
+    if (yo?.rol === "admin") return;
+    if (tabla === "coordinaciones") throw new Error("Solo un administrador puede editar las coordinaciones.");
+    if (tabla === "sitio" || tabla === "patrocinadores") throw new Error("Solo un administrador puede editar el sitio web.");
+    if (tabla === "proyectos" && ("publico" in cambios || "resumen_publico" in cambios)) throw new Error("Solo un administrador puede publicar proyectos en el sitio.");
   }
   // Igual que el trigger de la base: renombrar/eliminar una coordinación
   // actualiza a miembros, proyectos y tareas.

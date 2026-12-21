@@ -5,9 +5,10 @@ import { h, icono, avatar, aviso, modal, cerrarPopover, isotipo, selloProyecto }
 import { mostrarPanel, cerrarPanel, tareaAbierta, refrescarPanel, nuevaTarea } from "./panel.js";
 import { vistaInicio, vistaTareas, vistaProyectos, vistaProyecto, vistaMiembros, vistaCorreos } from "./vistas.js";
 import { vistaImportar } from "./importar.js";
+import { vistaSitio } from "./sitio-admin.js";
 
 const raiz = document.getElementById("app");
-document.title = CONFIG.nombre;
+document.title = `Intranet · ${CONFIG.nombre}`;
 
 // ---------------------------------------------------------------------
 // Tema claro / oscuro
@@ -55,11 +56,14 @@ function pantallaCentrada(...hijos) {
     h("section", { class: "acceso-panel", "aria-label": `Sobre ${CONFIG.nombre}` },
       logo({ clase: "marca-grande" }),
       h("div", { class: "acceso-texto" },
+        h("p", { class: "acceso-antetitulo" }, "Intranet de integrantes"),
         h("h1", { class: "acceso-titulo" }, "Misión"),
         CONFIG.mision ? h("p", { class: "acceso-mision" }, CONFIG.mision) : null),
       h("div", { class: "acceso-pie-marca" }, `${CONFIG.descripcion} · Ingeniería Civil Industrial · UFRO`),
       h("div", { class: "acceso-ovalo", "aria-hidden": "true" })),
-    h("div", { class: "acceso-lado" }, h("div", { class: "acceso-caja" }, ...hijos))));
+    h("div", { class: "acceso-lado" },
+      h("a", { class: "volver-sitio", href: "index.html" }, icono("izq", 16), `Volver al sitio de ${nombreCorto()}`),
+      h("div", { class: "acceso-caja" }, ...hijos))));
 }
 
 function pantallaCargando(texto = "Cargando…") {
@@ -238,6 +242,7 @@ function pintarLateral() {
     h("a", { class: "lateral-cab", href: "#/inicio", "aria-label": `${CONFIG.nombre}: inicio` }, logo({ sub: "UFRO · Proyectos y tareas" })),
     h("div", { class: "nav" },
       NAV.map(([href, txt, ic]) => item(href, txt, ic)),
+      esAdmin() ? item("#/sitio", "Sitio web", "globo") : null,
       esAdmin() ? item("#/correos", "Correos", "correo") : null,
       esAdmin() ? item("#/importar", "Importar de Notion", "subir") : null),
     h("div", { class: "nav-seccion" }, "Proyectos activos"),
@@ -252,6 +257,7 @@ function pintarLateral() {
     h("div", { class: "lateral-pie" },
       h("div", { class: "yo" }, avatar(S.yo, 26), h("div", { class: "yo-txt" }, h("strong", {}, S.yo.nombre), h("span", { class: "texto-suave" }, S.yo.email))),
       h("div", { class: "fila-botones" },
+        h("a", { class: "btn-icono", href: "index.html", target: "_blank", rel: "noopener", "aria-label": "Ver el sitio público de CUVI", title: "Ver sitio público" }, icono("globo")),
         h("button", { class: "btn-icono", type: "button", "aria-label": "Cambiar tema claro/oscuro", title: "Tema claro/oscuro", onclick: cambiarTema }, icono("luna")),
         h("button", { class: "btn-icono", type: "button", "aria-label": "Cerrar sesión", title: "Cerrar sesión", onclick: () => store.salir() }, icono("salir"))))].filter(Boolean));
 }
@@ -297,7 +303,7 @@ function pintarContenido() {
   const top = contenido.scrollTop;
   const enfocado = document.activeElement;
   const editando = enfocado && contenido.contains(enfocado) && /INPUT|TEXTAREA/.test(enfocado.tagName) ? enfocado : null;
-  if (editando && editando.closest(".agregar, .pagina-cab, .proyecto-info, .filtros, .coord-tabla")) {
+  if (editando && editando.closest(".agregar, .pagina-cab, .proyecto-info, .filtros, .coord-tabla, .sitio-admin")) {
     // No repintar mientras alguien escribe en la página: se repinta al salir.
     editando.addEventListener("blur", () => setTimeout(repintar, 0), { once: true });
     pintarLateral();
@@ -319,11 +325,12 @@ function pintarContenido() {
     case "miembros": vista = vistaMiembros(); titulo = "Miembros"; break;
     case "correos": vista = esAdmin() ? vistaCorreos() : vistaInicio(); titulo = "Correos"; break;
     case "importar": vista = esAdmin() ? vistaImportar() : vistaInicio(); titulo = "Importar"; break;
+    case "sitio": vista = vistaSitio(); titulo = "Sitio web"; break;
     default: vista = vistaInicio(); titulo = "Inicio";
   }
   contenido.replaceChildren(vista);
   migas.replaceChildren(h("span", {}, CONFIG.nombre), h("span", { class: "texto-suave" }, " / "), h("span", {}, titulo));
-  document.title = `${titulo} · ${CONFIG.nombre}`;
+  document.title = `${titulo} · Intranet ${CONFIG.nombre}`;
   contenido.scrollTop = top;
   contenido.querySelectorAll("[data-scroll]").forEach((el) => {
     const s = scrolls[el.dataset.scroll];

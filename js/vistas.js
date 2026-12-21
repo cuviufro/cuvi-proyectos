@@ -18,7 +18,7 @@ import {
 
 const ir = (hash) => { location.hash = hash; };
 
-function cabecera(seccion, titulo, ...extra) {
+export function cabecera(seccion, titulo, ...extra) {
   return h("header", { class: "pagina-cab cab-seccion" },
     h("div", { class: "cab-textos" },
       seccion ? h("div", { class: "antetitulo" }, seccion) : null,

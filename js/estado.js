@@ -11,6 +11,9 @@ export const S = {
   proyectos: [],
   tareas: [],
   coordinaciones: [],
+  sitio: [],          // textos del sitio público (una fila)
+  patrocinadores: [],
+  conSitio: false,    // true si ya se ejecutó supabase/04_sitio_publico.sql
   enLinea: [],
   conectado: false,
   destellos: new Set(), // ids cambiados hace poco por otra persona

@@ -1,6 +1,9 @@
-# CUVI UFRO · Proyectos y tareas
+# CUVI UFRO · Sitio web e Intranet
 
-Página web para gestionar los **proyectos y tareas** de la agrupación, con apariencia tipo Notion:
+Dos partes en un mismo sitio:
+
+- **Sitio público** (`index.html`): la página de la agrupación para cualquier visitante, con portada, misión y visión, proyectos, equipo, coordinaciones, patrocinadores (FICA UFRO, Colegio de Ingenieros de Chile, CONDEFI) y contacto. Todo se edita desde la Intranet, sin tocar código.
+- **Intranet** (`intranet.html`, botón «Intranet» del sitio): solo para integrantes, con los proyectos y tareas del equipo, con apariencia tipo Notion:
 
 - **Tareas** con estado, responsable, fecha límite, prioridad, proyecto, coordinación, descripción y comentarios.
 - Vistas de **tablero** (arrastrar y soltar), **tabla** (ordenar por columna y editar directo) y **calendario** (arrastrar a otro día).
@@ -9,6 +12,7 @@ Página web para gestionar los **proyectos y tareas** de la agrupación, con apa
 - **Tiempo real**: lo que cambia una persona aparece al instante en la pantalla de todas, y se ve quién está conectado.
 - **Correos automáticos** al responsable cuando le asignan una tarea o proyecto, cuando cambia su estado, fecha o prioridad, cuando comentan su tarea, el día antes del plazo y si se venció. Quien lidera un proyecto recibe un aviso cuando se termina una tarea.
 - Acceso solo para **miembros** autorizados por un administrador. Modo claro y oscuro. Funciona en el celular.
+- **Sitio web** (solo administradores): textos, qué proyectos e integrantes se muestran al público, patrocinadores y contacto.
 
 Todo es gratis: la página vive en **GitHub Pages** y los datos en **Supabase** (plan gratuito).
 
@@ -102,6 +106,24 @@ Si aparece un error sobre `pg_cron` o `pg_net`, actívalas en **Database → Ext
 
 ---
 
+### 8. Activar el sitio público
+
+1. En Supabase, **SQL Editor → New query**: pega [`supabase/04_sitio_publico.sql`](supabase/04_sitio_publico.sql) y pulsa **Run**. Crea los textos del sitio, los 3 patrocinadores y los campos para publicar proyectos e integrantes. Se puede volver a ejecutar sin perder nada.
+2. En la Intranet (como administrador) entra a **Sitio web**:
+   - **Textos:** lema, presentación, misión, visión, correo de contacto, Instagram, LinkedIn y ubicación.
+   - **Proyectos:** activa los que quieres mostrar y escribe un resumen corto para el público. Por defecto ninguno es público.
+   - **Integrantes:** activa a quienes aparecen en «Nuestro equipo» y escribe su cargo. Se publica nombre, cargo, coordinación y, si los agregas, LinkedIn y foto. **El correo nunca se muestra.**
+   - **Patrocinadores:** nombre, sigla, descripción, sitio web y logo. Para el logo, sube la imagen a la carpeta `img/` del repositorio (por ejemplo `img/patrocinadores/fica.png`) y escribe esa ruta, o pega un enlace `https://…` a la imagen.
+3. Abre la página principal y revisa. Los cambios se ven al recargar.
+
+Seguridad: los visitantes no pueden leer las tablas. Solo llaman a la función `sitio_publico()`, que entrega únicamente lo marcado como público. Solo un administrador puede publicar o despublicar.
+
+Direcciones:
+- Sitio público: `https://cuviufro.github.io/cuvi-proyectos/`
+- Intranet: `https://cuviufro.github.io/cuvi-proyectos/intranet.html`
+
+Los enlaces de los correos y de confirmación de cuenta que llegan a la dirección principal se redirigen solos a la Intranet, así que no hace falta cambiar nada en Supabase. (Opcional: en **Authentication → URL Configuration → Redirect URLs** agrega también la dirección de la Intranet.)
+
 ## Uso diario
 
 - **N**: nueva tarea · **/**: buscar · **Esc**: cerrar el panel.
@@ -139,8 +161,12 @@ La página usa la identidad de CUVI: el isotipo (red de nodos) en vector, negro,
 ## Estructura
 
 ```
-index.html                 página
-css/estilos.css            estilos (claro y oscuro)
+index.html                 sitio público
+intranet.html              intranet (proyectos y tareas)
+css/sitio.css              estilos del sitio público
+css/estilos.css            estilos de la intranet (claro y oscuro)
+js/sitio.js                sitio público
+js/sitio-admin.js          intranet → «Sitio web»
 js/config.js               ← lo único que hay que editar
 js/app.js                  inicio de sesión, menú, rutas, tiempo real
 js/vistas.js               inicio, tablero, tabla, calendario, proyectos, miembros, correos
@@ -156,5 +182,6 @@ js/vendor/supabase.js      librería oficial de Supabase (v2)
 supabase/01_esquema.sql    tablas, seguridad, avisos automáticos
 supabase/02_correos.sql    programación del envío de correos
 supabase/03_datos_notion.sql  proyectos reales traídos desde Notion
+supabase/04_sitio_publico.sql textos del sitio, patrocinadores y qué se publica
 supabase/functions/enviar-correos/index.ts   función que envía los correos
 ```
