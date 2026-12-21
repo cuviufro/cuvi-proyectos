@@ -111,6 +111,7 @@ const ICONOS = {
   ampliar: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
   pausa: "M9 5v14M15 5v14",
   play: "M7 4.5v15l12-7.5z",
+  personas: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
   camara: "M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
 };
 function ic(nombre) {
@@ -142,6 +143,13 @@ function mesAnio(s) {
   const [a, m] = s.split("-").map(Number);
   return `${MESES[m - 1]} ${a}`;
 }
+function fechaActividad(a) {
+  if (!a.fechaFin) return fechaLarga(a.fecha);
+  const [a1, m1, d1] = a.fecha.split("-").map(Number), [a2, m2, d2] = a.fechaFin.split("-").map(Number);
+  if (a1 === a2 && m1 === m2) return `${d1} al ${d2} de ${MESES[m1 - 1]} de ${a1}`;
+  return `${fechaLarga(a.fecha)} al ${fechaLarga(a.fechaFin)}`;
+}
+
 function fechaLarga(s) {
   if (!s) return "";
   const [a, m, d] = s.split("-").map(Number);
@@ -240,9 +248,9 @@ function portada(d) {
         ultima ? h("a", { class: "s-hero-tarjeta", href: "#actividades" },
           h("span", { class: "s-hero-tarjeta-img" }, h("img", { src: fuentesFoto.src(ultima, ultima.fotos[0], "s"), alt: "", decoding: "async" })),
           h("span", { class: "s-hero-tarjeta-txt" },
-            h("span", { class: "s-hero-tarjeta-et" }, "Última actividad"),
+            h("span", { class: "s-hero-tarjeta-et" }, "Actividad destacada"),
             h("strong", {}, ultima.titulo),
-            h("span", {}, `${fechaLarga(ultima.fecha)}`)),
+            h("span", {}, fechaActividad(ultima))),
           ic("flecha")) : null)));
 }
 
@@ -307,9 +315,11 @@ function fichaActividad(a) {
     h("div", { class: "s-act-info" },
       h("p", { class: "s-act-tipo" }, a.tipo || "Actividad"),
       h("h3", { class: "s-act-titulo" }, a.titulo),
+      a.subtitulo ? h("p", { class: "s-act-sub" }, a.subtitulo) : null,
       a.resumen ? h("p", { class: "s-act-res" }, a.resumen) : null,
       h("ul", { class: "s-act-datos" },
-        a.fecha ? h("li", {}, ic("calendario"), fechaLarga(a.fecha)) : null,
+        a.fecha ? h("li", {}, ic("calendario"), fechaActividad(a)) : null,
+        ...(a.destacados || []).map((t) => h("li", {}, ic("personas"), t)),
         a.lugar ? h("li", {}, ic("ubicacion"), a.lugar) : null,
         h("li", {}, ic("camara"), `${a.fotos.length} fotos`))),
     carrusel(a, ic));
