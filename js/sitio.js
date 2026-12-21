@@ -1,4 +1,4 @@
-// Sitio público de CUVI: portada, nosotros, actividades (galería), proyectos, equipo, patrocinadores
+// Sitio público de CUVI: portada, nosotros, proyectos (con galerías), equipo, patrocinadores
 // y contacto. Los datos vienen de la función sitio_publico() de Supabase
 // (solo lo que un administrador marcó como público). Sin conexión o en modo
 // demo, usa los textos de js/config.js y datos de ejemplo.
@@ -182,7 +182,7 @@ function cabSeccion(id, antetitulo, titulo, texto) {
 // ---------------------------------------------------------------------
 // Secciones
 // ---------------------------------------------------------------------
-const ENLACES = [["nosotros", "Nosotros"], ...(ACTIVIDADES.length ? [["actividades", "Actividades"]] : []), ["proyectos", "Proyectos"], ["equipo", "Equipo"], ["patrocinadores", "Patrocinadores"], ["contacto", "Contacto"]];
+const ENLACES = [["nosotros", "Nosotros"], ["proyectos", "Proyectos"], ["equipo", "Equipo"], ["patrocinadores", "Patrocinadores"], ["contacto", "Contacto"]];
 
 function barraNavegacion() {
   const nav = h("nav", { class: "s-nav", "aria-label": "Principal" });
@@ -228,7 +228,7 @@ function marcarSeccionActiva(lista) {
 }
 
 function portada(d) {
-  const ultima = ACTIVIDADES[0];
+  const ultima = ACTIVIDADES.find((a) => a.fotos.length);
   return h("header", { class: "s-hero", id: "inicio" },
     h("div", { class: "s-hero-visual", "aria-hidden": "true" },
       h("span", { class: "s-anillo" }),
@@ -243,9 +243,9 @@ function portada(d) {
         h("h1", { class: "s-hero-titulo" }, "Capítulo Universitario de ", h("span", { class: "s-subrayado" }, "Vinculación Industrial")),
         d.sitio.lema ? h("p", { class: "s-hero-lema" }, d.sitio.lema) : null,
         h("div", { class: "s-hero-acciones" },
-          h("a", { class: "s-btn s-btn-oscuro", href: ultima ? "#actividades" : "#proyectos" }, ultima ? "Mira lo que hacemos" : "Conoce nuestros proyectos", ic("flecha")),
+          h("a", { class: "s-btn s-btn-oscuro", href: "#proyectos" }, ultima ? "Mira lo que hacemos" : "Conoce nuestros proyectos", ic("flecha")),
           h("a", { class: "s-btn s-btn-borde", href: "#contacto" }, "Vincúlate con CUVI")),
-        ultima ? h("a", { class: "s-hero-tarjeta", href: "#actividades" },
+        ultima ? h("button", { class: "s-hero-tarjeta", type: "button", "aria-haspopup": "dialog", onclick: () => abrirGaleria(ultima) },
           h("span", { class: "s-hero-tarjeta-img" }, h("img", { src: fuentesFoto.src(ultima, ultima.fotos[0], "s"), alt: "", decoding: "async" })),
           h("span", { class: "s-hero-tarjeta-txt" },
             h("span", { class: "s-hero-tarjeta-et" }, "Actividad destacada"),
@@ -289,29 +289,29 @@ function animarContadores() {
 }
 
 // ---------------------------------------------------------------------
-// Actividades: galería en carrusel
+// Galerías de los proyectos
 // ---------------------------------------------------------------------
-let elegirActividad = () => {};
-function actividades() {
-  if (!ACTIVIDADES.length) return null;
-  const zona = h("div", { class: "s-act-zona" });
-  const botones = [];
-  elegirActividad = (id) => {
-    const a = ACTIVIDADES.find((x) => x.id === id) || ACTIVIDADES[0];
-    zona.replaceChildren(fichaActividad(a));
-    botones.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === a.id)));
-  };
-  for (const a of ACTIVIDADES) botones.push(h("button", { class: "s-filtro s-filtro-oscuro", type: "button", dataset: { id: a.id }, "aria-pressed": "false", onclick: () => elegirActividad(a.id) }, a.titulo));
-  elegirActividad(ACTIVIDADES[0].id);
-  return h("section", { class: "s-seccion s-actividades", "aria-labelledby": "t-actividades" },
-    h("div", { class: "s-contenedor", id: "actividades" },
-      cabSeccion("t-actividades", "En terreno", "Actividades", "Así vivimos la vinculación con la industria: visitas, charlas y encuentros que acercan la sala de clases al mundo profesional."),
-      ACTIVIDADES.length > 1 ? h("div", { class: "s-filtros", role: "group", "aria-label": "Elegir actividad" }, botones) : null,
-      zona));
+// Ventana con la información y el carrusel de fotos de una actividad.
+function abrirGaleria(a) {
+  const cerrar = h("button", { class: "s-visor-btn s-galeria-cerrar", type: "button", "aria-label": "Cerrar galería", onclick: () => dlg.close() }, ic("cerrar"));
+  const dlg = h("dialog", { class: "s-galeria", "aria-label": `Galería: ${a.titulo}` }, cerrar, fichaActividad(a));
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", () => dlg.remove());
+  document.body.append(dlg);
+  dlg.showModal();
+}
+
+// Un proyecto con actividades se muestra como una tarjeta por actividad.
+function separarProyectos(lista) {
+  const orden = (p) => (p.act ? ACTIVIDADES.indexOf(p.act) : ACTIVIDADES.length);
+  return lista.flatMap((p) => {
+    const suyas = ACTIVIDADES.filter((a) => a.proyecto && a.proyecto.toLowerCase() === String(p.nombre).toLowerCase());
+    return suyas.length ? suyas.map((a) => ({ ...p, nombre: a.titulo, resumen: a.resumen, estado: a.estado || null, act: a })) : [p];
+  }).sort((x, y) => orden(x) - orden(y));
 }
 
 function fichaActividad(a) {
-  return h("article", { class: "s-act s-revelar visible" },
+  return h("article", { class: "s-act" },
     h("div", { class: "s-act-info" },
       h("p", { class: "s-act-tipo" }, a.tipo || "Actividad"),
       h("h3", { class: "s-act-titulo" }, a.titulo),
@@ -345,32 +345,37 @@ function nosotros(d) {
 
 function tarjetaProyecto(p) {
   const [txt, clase] = ESTADO[p.estado] || [p.estado, ""];
-  const per = periodo(p);
-  const act = ACTIVIDADES.find((a) => a.proyecto && a.proyecto.toLowerCase() === String(p.nombre).toLowerCase());
-  return h("article", { class: `s-proyecto s-revelar ${act ? "con-foto" : ""}` },
-    act ? h("a", { class: "s-proyecto-foto", href: "#actividades", onclick: () => elegirActividad(act.id) },
+  const act = p.act;
+  const conFotos = act?.fotos.length > 0;
+  const per = act ? fechaActividad(act) : periodo(p);
+  return h("article", { class: `s-proyecto s-revelar ${conFotos ? "con-foto" : ""}` },
+    conFotos ? h("button", { class: "s-proyecto-foto", type: "button", "aria-haspopup": "dialog", "aria-label": `Ver galería de ${act.titulo}, ${act.fotos.length} fotos`, onclick: () => abrirGaleria(act) },
       h("img", { src: fuentesFoto.src(act, act.fotos[0], "m"), alt: "", loading: "lazy", decoding: "async" }),
       h("span", {}, ic("camara"), `Ver galería · ${act.fotos.length} fotos`)) : null,
     h("div", { class: "s-proyecto-cab" },
-      h("span", { class: "s-sello", "aria-hidden": "true" }, inicialesProyecto(p.nombre)),
-      h("div", {}, h("span", { class: `s-estado ${clase}` }, txt), h("h3", {}, p.nombre))),
+      h("span", { class: "s-sello", "aria-hidden": "true" }, act ? ic(act.tipo === "Congreso" ? "pizarra" : "fabrica") : inicialesProyecto(p.nombre)),
+      h("div", {}, txt ? h("span", { class: `s-estado ${clase}` }, txt) : null, h("h3", {}, p.nombre))),
+    act?.subtitulo ? h("p", { class: "s-proyecto-sub" }, act.subtitulo) : null,
     h("p", { class: "s-proyecto-res" }, p.resumen || ""),
-    per || p.area ? h("div", { class: "s-proyecto-pie" },
+    per || act?.lugar || p.area ? h("div", { class: "s-proyecto-pie" },
       per ? h("span", {}, ic("calendario"), per) : null,
-      p.area ? h("span", {}, ic("red"), `Coordinación ${p.area}`) : null) : null);
+      act?.lugar ? h("span", {}, ic("ubicacion"), act.lugar) : null,
+      p.area && !act ? h("span", {}, ic("red"), `Coordinación ${p.area}`) : null) : null);
 }
 
 function proyectos(d) {
   const grid = h("div", { class: "s-grid-proyectos" });
   const grupos = [
     ["todos", "Todos", () => true],
-    ["curso", "Activos", (p) => p.estado !== "Terminado"],
+    ["curso", "Activos", (p) => p.estado && p.estado !== "Terminado"],
     ["realizados", "Realizados", (p) => p.estado === "Terminado"],
   ].filter(([id, , f]) => id === "todos" || d.proyectos.some(f));
   const botones = [];
   const pintar = (id) => {
     const f = grupos.find((g) => g[0] === id)[2];
-    grid.replaceChildren(...d.proyectos.filter(f).map(tarjetaProyecto));
+    const lista = d.proyectos.filter(f);
+    grid.classList.toggle("en-pares", lista.length === 2 || lista.length === 4);
+    grid.replaceChildren(...lista.map(tarjetaProyecto));
     botones.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
     revelar(grid);
   };
@@ -490,12 +495,13 @@ function revelar(contenedor = document) {
 })();
 
 const datos = await cargarDatos();
+datos.proyectos = separarProyectos(datos.proyectos);
 raiz.replaceChildren(
   h("a", { class: "s-saltar", href: "#contenido" }, "Saltar al contenido"),
   barraNavegacion(),
   portada(datos),
   h("main", { id: "contenido" },
-    cifras(datos), nosotros(datos), actividades(), proyectos(datos), equipo(datos), patrocinadores(datos), contacto(datos)),
+    cifras(datos), nosotros(datos), proyectos(datos), equipo(datos), patrocinadores(datos), contacto(datos)),
   pie(datos));
 revelar();
 animarContadores();

@@ -108,7 +108,10 @@ export function carrusel(act, ic) {
   raiz.addEventListener("mouseleave", () => { encima = false; actualizarReproduccion(); });
   raiz.addEventListener("focusin", () => { enfocado = true; actualizarReproduccion(); });
   raiz.addEventListener("focusout", (e) => { if (!raiz.contains(e.relatedTarget)) { enfocado = false; actualizarReproduccion(); } });
-  document.addEventListener("visibilitychange", actualizarReproduccion);
+  document.addEventListener("visibilitychange", function alCambiar() {
+    if (!raiz.isConnected) { document.removeEventListener("visibilitychange", alCambiar); return; }
+    actualizarReproduccion();
+  });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; actualizarReproduccion(); }, { threshold: 0.35 }).observe(raiz);
   } else visible = true;

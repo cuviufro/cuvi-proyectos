@@ -1,12 +1,20 @@
 // =====================================================================
-//  Galería de actividades del sitio público.
+//  Actividades y galerías de fotos de los proyectos del sitio público.
 //
-//  Para agregar una actividad:
-//   1. Sube las fotos a img/actividades/<carpeta>/ en tres tamaños:
+//  Cada actividad es una tarjeta en «Nuestros proyectos». `proyecto` es el
+//  nombre del proyecto en la Intranet al que pertenece: la tarjeta aparece
+//  solo si ese proyecto está publicado. Un proyecto puede tener varias
+//  actividades (por ejemplo, «Visitas Industriales») y cada una se muestra
+//  por separado. El orden de esta lista es el orden de las tarjetas.
+//
+//  Para agregar fotos:
+//   1. Súbelas a img/actividades/<carpeta>/ en tres tamaños:
 //      <nombre>-l.webp (1280 px), <nombre>-m.webp (800 px) y <nombre>-s.webp (400 px).
 //      (Claude puede prepararlas: solo envíale las fotos.)
-//   2. Agrega un bloque como el de abajo. La primera actividad de la lista
-//      es la que se muestra primero.
+//   2. Completa `carpeta` y `fotos`. Sin fotos, la tarjeta se muestra sin galería.
+//
+//  Opcionales: estado ("Terminado", "En curso"...), subtitulo, fecha,
+//  fechaFin, lugar y destacados.
 //
 //  Privacidad: publica solo fotos de personas que estén de acuerdo en
 //  aparecer, y nunca escribas nombres de personas en los textos.
@@ -18,6 +26,7 @@ export const ACTIVIDADES = [
     titulo: "CEGID 2026",
     subtitulo: "Congreso de Enlace, Gestión de Industrias y Desarrollo",
     tipo: "Congreso",
+    estado: "Terminado",
     fecha: "2026-10-21",
     fechaFin: "2026-10-23", // opcional, para actividades de varios días
     lugar: "Universidad de La Frontera · Temuco",
@@ -54,9 +63,10 @@ export const ACTIVIDADES = [
     id: "enap-covisa-2026",
     titulo: "Visita industrial a ENAP y COVISA",
     tipo: "Visita industrial",
+    estado: "Terminado",
     fecha: "2026-11-24",
     lugar: "Viña del Mar · Región de Valparaíso",
-    proyecto: "Visitas Industriales", // nombre del proyecto en la Intranet (opcional)
+    proyecto: "Visitas Industriales",
     resumen: "Recorrimos las plantas de COVISA y ENAP para ver en terreno los procesos, la seguridad y la gestión que estudiamos en clases, y conocimos un humedal de la zona junto a ENAP.",
     carpeta: "img/actividades/enap-covisa-2026/",
     fotos: [
@@ -77,5 +87,24 @@ export const ACTIVIDADES = [
       { archivo: "pausa-aire-libre", titulo: "Visita a un humedal",
         alt: "El equipo posa en una pasarela de madera frente a un humedal costero" },
     ],
+  },
+  {
+    id: "visitas-cruzadas",
+    titulo: "Visitas industriales cruzadas",
+    subtitulo: "Kunstmann, ASMAR y CCU",
+    tipo: "Visita industrial",
+    estado: "Terminado",
+    proyecto: "Visitas Industriales",
+    resumen: "Un proyecto de visitas que nos llevó a conocer tres empresas: Kunstmann, ASMAR y CCU.",
+    fotos: [],
+  },
+  {
+    id: "latam-santiago",
+    titulo: "Visita industrial a LATAM",
+    tipo: "Visita industrial",
+    lugar: "Santiago",
+    proyecto: "Visitas Industriales",
+    resumen: "Visita a LATAM, en Santiago, para conocer de cerca cómo trabaja la industria aérea.",
+    fotos: [],
   },
 ];
