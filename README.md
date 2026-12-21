@@ -124,6 +124,73 @@ Direcciones:
 
 Los enlaces de los correos y de confirmación de cuenta que llegan a la dirección principal se redirigen solos a la Intranet, así que no hace falta cambiar nada en Supabase. (Opcional: en **Authentication → URL Configuration → Redirect URLs** agrega también la dirección de la Intranet.)
 
+### 9. Seguridad y privacidad
+
+**a) Ejecuta [`supabase/05_seguridad.sql`](supabase/05_seguridad.sql)** en **SQL Editor → New query → Run**. Hace lo siguiente:
+
+- cierra funciones internas que se podían llamar sin iniciar sesión;
+- pone límites de tamaño y de formato a los datos: los enlaces solo pueden ser `https://…` o `img/…`, y los correos deben ser válidos;
+- impide dejar el sistema sin administradores;
+- crea un **registro de auditoría** de cambios en integrantes, coordinaciones, sitio, patrocinadores, publicación de proyectos y tareas borradas;
+- borra solo los datos antiguos: correos enviados después de 90 días y auditoría después de 1 año.
+
+Se puede volver a ejecutar sin perder datos. Para revisar la auditoría:
+
+```sql
+select ocurrio_at, actor_email, tabla, accion, cambios from auditoria order by id desc limit 50;
+```
+
+**b) Vuelve a desplegar la función de correos.** Ahora acepta solo POST y compara la clave en tiempo constante. En **Edge Functions → enviar-correos → Code**, pega el nuevo [`index.ts`](supabase/functions/enviar-correos/index.ts) y pulsa **Deploy**. Deja «Verify JWT» desactivado.
+
+**c) En Supabase → Authentication:**
+
+| Dónde | Qué poner |
+|---|---|
+| Sign In / Providers → Email | **Confirm email** activado (ya lo está) y **Secure email change** activado. |
+| Sign In / Providers → Email → Password | **Minimum password length: 8**; Password requirements: **Letters and digits**. |
+| Rate Limits | Deja los valores por defecto o bájalos. Frenan los intentos masivos de contraseña. |
+| Attack Protection (opcional) | **CAPTCHA** con Cloudflare Turnstile si aparecen registros falsos. Si lo activas, avísame: la página necesita un pequeño cambio. |
+
+**d) En GitHub (repositorio → Settings):**
+
+- **Pages → Enforce HTTPS** activado.
+- **Security → Private vulnerability reporting → Enable**. Así funciona el enlace de [`SECURITY.md`](SECURITY.md) y de `/.well-known/security.txt`.
+- **Security → Secret scanning** y **Push protection** activados (gratis en repos públicos).
+- **Collaborators:** solo las personas que realmente editan el código. Con **verificación en 2 pasos** en la cuenta de GitHub de CUVI.
+
+**e) Buenas prácticas que quedan incorporadas en la página:**
+
+- **Política de seguridad de contenido (CSP)** en todas las páginas:
+  - solo se ejecuta código del propio sitio, sin scripts ni estilos en línea;
+  - solo se conecta a tu proyecto de Supabase.
+  - **Si cambias de proyecto Supabase**, actualiza su dirección en la línea `Content-Security-Policy` de `index.html`, `intranet.html`, `privacidad.html` y `404.html`.
+- **Anti-clickjacking:** la página no se deja mostrar dentro de un iframe de otro sitio (`js/proteccion.js`).
+- **Referrer-Policy** estricta y enlaces externos con `noopener noreferrer`.
+- **Contraseñas:** al menos 8 caracteres, con letras y números, revisadas en la página (y en Supabase si haces el paso c).
+- **Privacidad:**
+  - [`privacidad.html`](privacidad.html) sigue la Ley 19.628, modificada por la Ley 21.719;
+  - al crear una cuenta hay que aceptar esa política;
+  - sin cookies ni analítica;
+  - tipografías propias, sin Google Fonts.
+- **Página 404 personalizada** (`404.html`). Dentro de la Intranet, una vista «no encontrada» para direcciones que no existen.
+- `robots.txt` y `sitemap.xml`: la Intranet no se indexa en buscadores.
+
+> **Revisa y completa** `privacidad.html`: el correo de contacto se toma de la sección Contacto del sitio, así que publícalo en **Sitio web → Textos**. Esta política es una base razonable, pero no reemplaza una revisión jurídica.
+
+**Límites de GitHub Pages:**
+
+- No permite enviar cabeceras HTTP propias: HSTS, `X-Frame-Options`, `frame-ancestors`, `Permissions-Policy`.
+- Por eso la CSP va como etiqueta `<meta>` y el anti-clickjacking va en JavaScript.
+- Si algún día necesitan cabeceras reales, pueden poner Cloudflare (gratis) delante de un dominio propio.
+- `robots.txt` y `security.txt` solo tienen efecto completo en la raíz de un dominio propio.
+
+**Rutina recomendada:**
+
+- **Cambia `CRON_SECRET`** de vez en cuando, y siempre si se filtró. Se cambia en **Edge Functions → Secrets** y en `02_correos.sql`, y luego vuelves a ejecutar ese SQL.
+- **Desactiva en Miembros** a quien deja la agrupación (no lo borres: queda el historial).
+- **Respaldo:** cada semestre, exporta las tablas desde **Table Editor → Export to CSV**. El plan gratuito no incluye respaldos descargables.
+- Si una cuenta se ve comprometida: desactiva a esa persona en Miembros, cambia su contraseña desde **Authentication → Users** y revisa `auditoria`.
+
 ## Uso diario
 
 - **N**: nueva tarea · **/**: buscar · **Esc**: cerrar el panel.
@@ -163,6 +230,11 @@ La página usa la identidad de CUVI: el isotipo (red de nodos) en vector, negro,
 ```
 index.html                 sitio público
 intranet.html              intranet (proyectos y tareas)
+privacidad.html            política de privacidad
+404.html                   página de error personalizada
+SECURITY.md                cómo reportar vulnerabilidades
+robots.txt, sitemap.xml    indicaciones para buscadores
+.well-known/security.txt   contacto de seguridad (RFC 9116)
 css/sitio.css              estilos del sitio público
 css/estilos.css            estilos de la intranet (claro y oscuro)
 js/sitio.js                sitio público
@@ -176,6 +248,8 @@ js/store.js                conexión con Supabase (y modo demo)
 js/importar.js             importar CSV exportado desde Notion
 js/datos-cuvi.js           proyectos reales de CUVI (Notion)
 js/ui.js                   utilidades de interfaz
+js/proteccion.js           anti-iframe y redirección de enlaces de correo
+js/error404.js             muestra la dirección no encontrada
 fonts/                     tipografías Roboto y Montserrat
 img/cuvi-isotipo.svg       isotipo de CUVI en vector
 js/vendor/supabase.js      librería oficial de Supabase (v2)
@@ -183,5 +257,6 @@ supabase/01_esquema.sql    tablas, seguridad, avisos automáticos
 supabase/02_correos.sql    programación del envío de correos
 supabase/03_datos_notion.sql  proyectos reales traídos desde Notion
 supabase/04_sitio_publico.sql textos del sitio, patrocinadores y qué se publica
+supabase/05_seguridad.sql  límites, auditoría, último admin y limpieza de datos
 supabase/functions/enviar-correos/index.ts   función que envía los correos
 ```

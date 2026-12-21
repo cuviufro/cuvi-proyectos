@@ -1,0 +1,6 @@
+# Política de divulgación responsable de vulnerabilidades de CUVI UFRO (RFC 9116).
+Contact: https://github.com/cuviufro/cuvi-proyectos/security/advisories/new
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: es, en
+Canonical: https://cuviufro.github.io/cuvi-proyectos/.well-known/security.txt
+Policy: https://github.com/cuviufro/cuvi-proyectos/security/policy

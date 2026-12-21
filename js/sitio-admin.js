@@ -87,6 +87,8 @@ function integrantes() {
   const lista = S.miembros.filter((m) => m.activo).sort((a, b) => (b.publico === true) - (a.publico === true) || a.nombre.localeCompare(b.nombre));
   return h("div", {},
     h("p", { class: "nota" }, "Solo se publican el nombre, el cargo, la coordinación y, si los agregas, el LinkedIn y la foto. El correo nunca aparece en el sitio."),
+    h("p", { class: "nota aviso-consentimiento" }, h("strong", {}, "Antes de publicar a alguien, pídele su autorización"), " (por ejemplo, por escrito en el chat del equipo) y oculta a quien lo solicite. Así lo exige la ley de datos personales y lo promete nuestra ",
+      h("a", { href: "privacidad.html", target: "_blank", rel: "noopener" }, "política de privacidad"), "."),
     h("div", { class: "tabla-caja sitio-tabla" }, h("table", { class: "tabla" },
       h("thead", {}, h("tr", {}, ["En el sitio", "Persona", "Cargo", "LinkedIn", "Foto (enlace)"].map((t) => h("th", { scope: "col" }, t)))),
       h("tbody", {}, lista.map((m) => h("tr", { class: m.publico ? "" : "fila-tenue" },
@@ -142,7 +144,7 @@ function patrocinadores() {
 // Vista
 // ---------------------------------------------------------------------
 export function vistaSitio() {
-  const verSitio = h("a", { class: "btn btn-chico", href: "index.html", target: "_blank", rel: "noopener" }, icono("enlace", 14), "Ver sitio público");
+  const verSitio = h("a", { class: "btn btn-chico", href: "index.html", target: "_blank", rel: "noopener noreferrer" }, icono("enlace", 14), "Ver sitio público");
   if (!esAdmin()) {
     return h("div", { class: "pagina" }, cabecera("Administración", "Sitio web"),
       h("p", { class: "texto-suave" }, "Solo un administrador puede editar el sitio público."), verSitio);

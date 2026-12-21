@@ -276,3 +276,46 @@ p { margin: 0; }
   .s-contacto::after { width: 300px; right: -150px; top: -130px; }
   .s-pie-der { margin-left: 0; }
 }
+
+/* ---------------------------------------------------------------------
+   Páginas simples: error 404 y política de privacidad
+   --------------------------------------------------------------------- */
+.s-barra { background: var(--negro); }
+.s-barra-in { display: flex; align-items: center; gap: 20px; height: 72px; }
+.s-barra .s-logo { color: #fff; }
+.s-barra .s-logo .isotipo { color: var(--dorado); }
+.s-barra-der { margin-left: auto; display: flex; gap: 6px 18px; flex-wrap: wrap; }
+.s-barra-der a { color: rgba(255, 255, 255, 0.86); text-decoration: none; font-size: 14.5px; font-weight: 500; }
+.s-barra-der a:hover { color: #fff; text-decoration: underline; }
+
+.s-error { position: relative; overflow: hidden; background: var(--cielo); min-height: calc(100vh - 72px - 90px); display: flex; align-items: center; padding: 80px 0; }
+.s-error .s-contenedor { position: relative; z-index: 1; }
+.s-error-codigo { font-family: var(--fuente-titulo); font-weight: 900; font-size: clamp(88px, 16vw, 168px); line-height: 1; color: var(--negro); letter-spacing: -0.04em; margin-top: 14px; }
+.s-error-codigo span { color: var(--dorado-texto); }
+.s-error h1 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; color: var(--negro); margin-top: 10px; }
+.s-error p.s-error-txt { margin-top: 14px; max-width: 520px; font-size: 17.5px; color: #2f3a40; }
+.s-error-acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.s-error-ruta { margin-top: 26px; font-size: 13.5px; color: #3c474d; word-break: break-all; }
+.s-error-ruta code { background: rgba(255, 255, 255, 0.7); padding: 2px 6px; border-radius: 4px; }
+.s-error .s-ovalo { top: 50%; transform: translateY(-50%); }
+
+.s-legal { padding: 64px 0 88px; }
+.s-legal-in { max-width: 780px; }
+.s-legal h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 900; color: var(--negro); margin-top: 14px; }
+.s-legal h2 { font-size: 21px; font-weight: 800; color: var(--negro); margin: 40px 0 10px; }
+.s-legal p, .s-legal li { color: #2b2b2b; }
+.s-legal p + p { margin-top: 12px; }
+.s-legal ul { padding-left: 22px; margin: 10px 0 0; }
+.s-legal li + li { margin-top: 6px; }
+.s-legal a { color: var(--dorado-texto); font-weight: 500; }
+.s-legal-fecha { margin-top: 10px; color: var(--suave); font-size: 14.5px; }
+.s-legal-nota { margin-top: 24px; padding: 16px 18px; border-left: 4px solid var(--dorado); background: var(--fondo-alt); border-radius: 0 8px 8px 0; font-size: 15px; }
+.s-legal table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+.s-legal th, .s-legal td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--borde); }
+.s-legal th { background: var(--fondo-alt); font-family: var(--fuente-titulo); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+.s-tabla-scroll { overflow-x: auto; }
+@media (max-width: 720px) {
+  .s-barra-der { display: none; }
+  .s-error { min-height: 0; padding: 64px 0 120px; }
+  .s-error .s-ovalo { top: auto; bottom: -120px; transform: none; }
+}

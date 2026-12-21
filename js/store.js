@@ -16,12 +16,15 @@ function traducir(error) {
     [/Invalid login credentials/i, "Correo o contraseña incorrectos."],
     [/Email not confirmed/i, "Confirma tu correo: revisa tu bandeja de entrada (y spam)."],
     [/User already registered/i, "Ese correo ya tiene cuenta. Usa «Ingresar»."],
-    [/Password should be at least/i, "La contraseña debe tener al menos 6 caracteres."],
-    [/rate limit/i, "Demasiados intentos. Espera unos minutos y vuelve a intentar."],
+    [/Password should|weak_password|weak password/i, "La contraseña es muy débil: usa al menos 8 caracteres, con letras y números."],
+    [/same_password|should be different/i, "La contraseña nueva debe ser distinta de la anterior."],
+    [/rate limit|For security purposes|too many requests/i, "Demasiados intentos. Espera unos minutos y vuelve a intentar."],
+    [/captcha/i, "No se pudo verificar que eres una persona. Recarga la página e inténtalo otra vez."],
     [/row-level security|permission denied/i, "No tienes permiso para hacer esto."],
     [/coordinaciones_nombre_unico/i, "Ya existe una coordinación con ese nombre."],
     [/duplicate key value.*miembros_email/i, "Ya hay un miembro con ese correo."],
     [/Solo un administrador puede publicar/i, "Solo un administrador puede publicar proyectos en el sitio."],
+    [/violates check constraint/i, "El texto es demasiado largo o tiene un formato no válido."],
     [/Failed to fetch|NetworkError/i, "Sin conexión con el servidor. Revisa tu internet."],
   ];
   for (const [re, txt] of tabla) if (re.test(m)) return new Error(txt);

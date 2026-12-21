@@ -782,3 +782,17 @@ textarea.campo, .campo-largo { height: auto; min-height: 64px; padding-top: 8px;
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .sitio-tabla th, .sitio-tabla td { padding-left: 10px; padding-right: 10px; }
+
+/* ---------------------------------------------------------------- Seguridad y privacidad */
+.acepto { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.45; color: var(--suave); cursor: pointer; text-align: left; }
+.acepto input { margin-top: 2px; width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--negro); }
+.oscuro .acepto input { accent-color: var(--dorado); }
+.acepto a, .aviso-consentimiento a { color: inherit; font-weight: 600; }
+.enlace-privacidad { margin-top: 8px; color: var(--suave); font-size: 12.5px; }
+.form .mini { font-size: 12.5px; margin: -4px 0 0; }
+.no-encontrada { text-align: center; padding-top: 72px; }
+.nf-codigo { font-size: 96px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: var(--dorado); margin: 0 0 8px; }
+.no-encontrada .texto-suave { margin: 8px 0 24px; }
+.nf-acciones { justify-content: center; flex-wrap: wrap; }
+.aviso-consentimiento { margin-top: 8px; }
+.nf-acciones a { text-decoration: none; }

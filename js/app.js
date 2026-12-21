@@ -28,11 +28,8 @@ function cambiarTema() {
 (function aplicarMarca() {
   const m = CONFIG.marca || {};
   const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : null);
-  const reglas = [];
-  if (hex(m.negro)) reglas.push(`:root{--negro:${m.negro}}`);
-  if (hex(m.dorado)) reglas.push(`:root{--dorado:${m.dorado}}`);
-  if (hex(m.celeste)) reglas.push(`:root{--celeste:${m.celeste}}`);
-  if (reglas.length) document.head.append(h("style", {}, reglas.join("")));
+  // Por CSSOM (no con <style>): compatible con la política CSP sin estilos inline.
+  for (const k of ["negro", "dorado", "celeste"]) if (hex(m[k])) document.documentElement.style.setProperty(`--${k}`, m[k]);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta && hex(m.negro)) meta.content = m.negro;
 })();
@@ -70,10 +67,29 @@ function pantallaCargando(texto = "Cargando…") {
   raiz.replaceChildren(h("div", { class: "cargando", role: "status" }, h("div", { class: "spinner" }), texto));
 }
 
+// Contraseñas: mismas reglas que conviene fijar en Supabase → Authentication →
+// Sign In / Providers → Email (mínimo 8, letras y números).
+const CLAVE_MIN = 8;
+function problemaClave(c) {
+  if (c.length < CLAVE_MIN) return `La contraseña debe tener al menos ${CLAVE_MIN} caracteres.`;
+  if (c.length > 72) return "La contraseña puede tener como máximo 72 caracteres.";
+  if (!/[a-záéíóúñü]/i.test(c) || !/\d/.test(c)) return "La contraseña debe combinar letras y números.";
+  if (/^(.)\1+$/.test(c) || /^(12345678|password|contraseña|cuvi|ufro)/i.test(c)) return "Esa contraseña es demasiado fácil de adivinar.";
+  return null;
+}
+
 function pantallaIngreso(modo = "ingresar", mensaje = "") {
   if (store.demo) return pantallaDemo();
   const email = h("input", { class: "campo", type: "email", autocomplete: "email", placeholder: "tu@correo.com", "aria-label": "Correo", required: true });
-  const clave = h("input", { class: "campo", type: "password", autocomplete: modo === "registro" ? "new-password" : "current-password", placeholder: "Contraseña", "aria-label": "Contraseña", required: true, minlength: "6" });
+  const clave = h("input", { class: "campo", type: "password", autocomplete: modo === "registro" ? "new-password" : "current-password", placeholder: "Contraseña", "aria-label": "Contraseña", required: true, minlength: modo === "ingresar" ? "6" : String(CLAVE_MIN), maxlength: "72" });
+  const claveAyuda = modo === "registro" || modo === "nueva"
+    ? h("p", { class: "texto-suave mini" }, `Mínimo ${CLAVE_MIN} caracteres, con letras y números. Evita usar la misma contraseña de otros sitios.`) : null;
+  const acepto = h("input", { type: "checkbox", id: "acepto-privacidad", required: true });
+  const consentimiento = modo === "registro"
+    ? h("label", { class: "acepto", for: "acepto-privacidad" }, acepto,
+      h("span", {}, "Leí y acepto la ", h("a", { href: "privacidad.html", target: "_blank", rel: "noopener" }, "política de privacidad"),
+        ": autorizo el tratamiento de mis datos para coordinar el trabajo de CUVI."))
+    : null;
   const nombre = h("input", { class: "campo", autocomplete: "name", placeholder: "Tu nombre", "aria-label": "Nombre" });
   const error = h("p", { class: "error-txt", role: "alert" });
   const boton = h("button", { class: "btn btn-primario ancho", type: "submit" },
@@ -84,11 +100,17 @@ function pantallaIngreso(modo = "ingresar", mensaje = "") {
     modo === "registro" ? nombre : null,
     modo !== "nueva" ? email : null,
     modo === "recuperar" ? null : clave,
+    claveAyuda, consentimiento,
     error, boton);
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     error.textContent = "";
+    if (modo === "registro" || modo === "nueva") {
+      const problema = problemaClave(clave.value);
+      if (problema) { error.textContent = problema; clave.focus(); return; }
+    }
+    if (modo === "registro" && !acepto.checked) { error.textContent = "Debes aceptar la política de privacidad para crear tu cuenta."; return; }
     boton.disabled = true;
     try {
       if (modo === "ingresar") await store.ingresar(email.value.trim(), clave.value);
@@ -122,7 +144,8 @@ function pantallaIngreso(modo = "ingresar", mensaje = "") {
     h("div", { class: "acceso-pie" },
       modo === "ingresar" ? enlace("¿Olvidaste tu contraseña?", "recuperar") : null,
       modo === "recuperar" ? enlace("Volver", "ingresar") : null,
-      modo === "registro" ? h("p", { class: "texto-suave" }, "Usa el mismo correo con el que un administrador te agregó al equipo.") : null));
+      modo === "registro" ? h("p", { class: "texto-suave" }, "Usa el mismo correo con el que un administrador te agregó al equipo.") : null,
+      h("a", { class: "enlace-privacidad", href: "privacidad.html" }, "Política de privacidad")));
   (modo === "registro" ? nombre : modo === "nueva" ? clave : email).focus();
 }
 
@@ -257,7 +280,7 @@ function pintarLateral() {
     h("div", { class: "lateral-pie" },
       h("div", { class: "yo" }, avatar(S.yo, 26), h("div", { class: "yo-txt" }, h("strong", {}, S.yo.nombre), h("span", { class: "texto-suave" }, S.yo.email))),
       h("div", { class: "fila-botones" },
-        h("a", { class: "btn-icono", href: "index.html", target: "_blank", rel: "noopener", "aria-label": "Ver el sitio público de CUVI", title: "Ver sitio público" }, icono("globo")),
+        h("a", { class: "btn-icono", href: "index.html", target: "_blank", rel: "noopener noreferrer", "aria-label": "Ver el sitio público de CUVI", title: "Ver sitio público" }, icono("globo")),
         h("button", { class: "btn-icono", type: "button", "aria-label": "Cambiar tema claro/oscuro", title: "Tema claro/oscuro", onclick: cambiarTema }, icono("luna")),
         h("button", { class: "btn-icono", type: "button", "aria-label": "Cerrar sesión", title: "Cerrar sesión", onclick: () => store.salir() }, icono("salir"))))].filter(Boolean));
 }
@@ -288,6 +311,18 @@ function pintarConexion() {
 // ---------------------------------------------------------------------
 // Rutas
 // ---------------------------------------------------------------------
+// Vista para direcciones internas que no existen (#/algo-raro).
+function vistaNoEncontrada() {
+  return h("div", { class: "pagina no-encontrada" },
+    h("p", { class: "nf-codigo", "aria-hidden": "true" }, "404"),
+    h("h1", { class: "pagina-titulo" }, "Esta vista no existe"),
+    h("p", { class: "texto-suave" }, "El enlace puede estar incompleto o la sección cambió de nombre."),
+    h("div", { class: "fila-botones nf-acciones" },
+      h("a", { class: "btn btn-primario", href: "#/inicio" }, "Ir al inicio"),
+      h("a", { class: "btn", href: "#/tareas" }, "Ver tareas"),
+      h("a", { class: "btn", href: "#/proyectos" }, "Ver proyectos")));
+}
+
 function leerRuta() {
   const [ruta, q = ""] = (location.hash || "#/inicio").split("?");
   const partes = ruta.replace(/^#\/?/, "").split("/");
@@ -326,7 +361,11 @@ function pintarContenido() {
     case "correos": vista = esAdmin() ? vistaCorreos() : vistaInicio(); titulo = "Correos"; break;
     case "importar": vista = esAdmin() ? vistaImportar() : vistaInicio(); titulo = "Importar"; break;
     case "sitio": vista = vistaSitio(); titulo = "Sitio web"; break;
-    default: vista = vistaInicio(); titulo = "Inicio";
+    case "inicio": vista = vistaInicio(); titulo = "Inicio"; break;
+    default:
+      // Hash de Supabase (access_token=…) u otro valor técnico: al inicio.
+      if (!r.seccion || r.seccion.includes("=")) { vista = vistaInicio(); titulo = "Inicio"; break; }
+      vista = vistaNoEncontrada(); titulo = "No encontrada";
   }
   contenido.replaceChildren(vista);
   migas.replaceChildren(h("span", {}, CONFIG.nombre), h("span", { class: "texto-suave" }, " / "), h("span", {}, titulo));

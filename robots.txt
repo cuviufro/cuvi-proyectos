@@ -1,0 +1,10 @@
+# CUVI UFRO. Nota: los buscadores leen robots.txt en la raíz del dominio
+# (cuviufro.github.io/robots.txt). Este archivo sirve como referencia y para
+# un dominio propio; la Intranet además lleva <meta name="robots" content="noindex">.
+User-agent: *
+Allow: /cuvi-proyectos/
+Disallow: /cuvi-proyectos/intranet.html
+Disallow: /cuvi-proyectos/supabase/
+Disallow: /cuvi-proyectos/js/
+
+Sitemap: https://cuviufro.github.io/cuvi-proyectos/sitemap.xml

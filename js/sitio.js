@@ -202,7 +202,7 @@ function cifras(d) {
   ].filter(([n]) => n > 0);
   if (!items.length) return null;
   return h("section", { class: "s-cifras", "aria-label": "CUVI en cifras" },
-    h("div", { class: "s-contenedor s-cifras-in", style: `--n:${items.length}` },
+    h("div", { class: "s-contenedor s-cifras-in", style: { "--n": String(items.length) } },
       items.map(([n, txt]) => h("div", { class: "s-cifra" }, h("strong", {}, n), h("span", {}, txt)))));
 }
 
@@ -274,7 +274,7 @@ function tarjetaPersona(m) {
     h("h3", {}, m.nombre),
     m.cargo ? h("p", { class: "s-persona-cargo" }, m.cargo) : null,
     m.area && !(m.cargo || "").toLowerCase().includes(m.area.toLowerCase()) ? h("p", { class: "s-persona-area" }, `Coordinación ${m.area}`) : null,
-    linkedin ? h("a", { href: linkedin, target: "_blank", rel: "noopener", "aria-label": `LinkedIn de ${m.nombre}` }, ic("linkedin")) : null);
+    linkedin ? h("a", { href: linkedin, target: "_blank", rel: "noopener noreferrer", "aria-label": `LinkedIn de ${m.nombre}` }, ic("linkedin")) : null);
 }
 
 function equipo(d) {
@@ -303,7 +303,7 @@ function patrocinadores(d) {
             : sigla),
           h("h3", {}, x.nombre),
           x.descripcion ? h("p", {}, x.descripcion) : null,
-          web ? h("a", { class: "s-patro-link", href: web, target: "_blank", rel: "noopener" }, "Visitar sitio", ic("externo")) : null);
+          web ? h("a", { class: "s-patro-link", href: web, target: "_blank", rel: "noopener noreferrer" }, "Visitar sitio", ic("externo")) : null);
       }))));
 }
 
@@ -320,8 +320,8 @@ function contacto(d) {
         h("p", {}, "Visitas a planta, charlas, desafíos, prácticas: conversemos cómo trabajar juntos con los futuros ingenieros civiles industriales de la UFRO."),
         h("div", { class: "s-hero-acciones" },
           correo ? h("a", { class: "s-btn s-btn-dorado", href: `mailto:${correo}` }, ic("correo"), correo) : null,
-          ig ? h("a", { class: "s-btn s-btn-borde", href: ig, target: "_blank", rel: "noopener" }, ic("instagram"), "Instagram") : null,
-          li ? h("a", { class: "s-btn s-btn-borde", href: li, target: "_blank", rel: "noopener" }, ic("linkedin"), "LinkedIn") : null,
+          ig ? h("a", { class: "s-btn s-btn-borde", href: ig, target: "_blank", rel: "noopener noreferrer" }, ic("instagram"), "Instagram") : null,
+          li ? h("a", { class: "s-btn s-btn-borde", href: li, target: "_blank", rel: "noopener noreferrer" }, ic("linkedin"), "LinkedIn") : null,
           !correo && !ig && !li ? h("p", { class: "s-contacto-pronto" }, "Muy pronto publicaremos aquí nuestros canales de contacto.") : null))));
 }
 
@@ -332,6 +332,7 @@ function pie(d) {
       h("span", {}, `© ${new Date().getFullYear()} ${CONFIG.nombreCompleto} · UFRO`),
       h("div", { class: "s-pie-der" },
         d.sitio.ubicacion ? h("span", {}, d.sitio.ubicacion) : null,
+        h("a", { href: "privacidad.html" }, "Privacidad"),
         h("a", { href: "intranet.html" }, "Intranet de integrantes"))));
 }
 
@@ -355,8 +356,8 @@ function revelar(contenedor = document) {
 (function aplicarMarca() {
   const m = CONFIG.marca || {};
   const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : null);
-  const reglas = ["negro", "dorado", "celeste"].filter((k) => hex(m[k])).map((k) => `--${k}:${m[k]}`);
-  if (reglas.length) document.head.append(h("style", {}, `:root{${reglas.join(";")}}`));
+  // Por CSSOM: compatible con la política CSP sin estilos inline.
+  for (const k of ["negro", "dorado", "celeste"]) if (hex(m[k])) document.documentElement.style.setProperty(`--${k}`, m[k]);
 })();
 
 const datos = await cargarDatos();

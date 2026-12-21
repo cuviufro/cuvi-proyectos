@@ -144,9 +144,28 @@ async function enviarResend(para: string, asunto: string, cuerpo: string) {
   if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
 }
 
+// Compara dos textos en tiempo constante (no revela cuántos caracteres coinciden).
+async function iguales(a: string, b: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(a)),
+    crypto.subtle.digest("SHA-256", enc.encode(b)),
+  ]);
+  const x = new Uint8Array(ha), y = new Uint8Array(hb);
+  let dif = 0;
+  for (let i = 0; i < x.length; i++) dif |= x[i] ^ y[i];
+  return dif === 0;
+}
+
+// Asunto en una sola línea (evita inyectar cabeceras con saltos de línea).
+const unaLinea = (s: string) => s.replace(/[\r\n\t]+/g, " ").slice(0, 200);
+
 Deno.serve(async (req) => {
+  if (req.method !== "POST") {
+    return new Response("Método no permitido", { status: 405, headers: { Allow: "POST" } });
+  }
   const secreto = env("CRON_SECRET");
-  if (!secreto || req.headers.get("x-cron-secret") !== secreto) {
+  if (!secreto || !(await iguales(req.headers.get("x-cron-secret") ?? "", secreto))) {
     return new Response("No autorizado", { status: 401 });
   }
 
@@ -155,7 +174,10 @@ Deno.serve(async (req) => {
   });
 
   const { data: avisos, error } = await sb.rpc("tomar_notificaciones", { p_limite: 25 });
-  if (error) return new Response(`Error leyendo avisos: ${error.message}`, { status: 500 });
+  if (error) {
+    console.error("Error leyendo avisos:", error.message); // queda en los logs de Supabase, no en la respuesta
+    return new Response("Error interno", { status: 500 });
+  }
   if (!avisos?.length) return Response.json({ enviados: 0 });
 
   const usarResend = !!env("RESEND_API_KEY");
@@ -170,7 +192,8 @@ Deno.serve(async (req) => {
 
   let enviados = 0;
   for (const a of avisos as Aviso[]) {
-    const { asunto, cuerpo } = html(a);
+    const { asunto: asuntoBruto, cuerpo } = html(a);
+    const asunto = unaLinea(asuntoBruto);
     try {
       if (smtp) {
         await smtp.sendMail({ from: `"${NOMBRE}" <${env("GMAIL_USER")}>`, to: a.destinatario, subject: asunto, html: cuerpo, ...(RESPONDER_A ? { replyTo: RESPONDER_A } : {}) });

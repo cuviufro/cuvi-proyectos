@@ -3,15 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-    // Enlaces de los correos (#/tareas…) y de confirmación de cuenta: van a la Intranet.
-    (function () {
-      var h = location.hash, q = location.search;
-      if (/^#\/|access_token=|error_description=|type=recovery/.test(h) || /[?&](code|error_description)=/.test(q)) {
-        location.replace("intranet.html" + q + h);
-      }
-    })();
-  </script>
+  <!-- Seguridad: si cambias de proyecto Supabase, actualiza su dirección en connect-src. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://lgyuowsibqaezfajzkzg.supabase.co wss://lgyuowsibqaezfajzkzg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="format-detection" content="telephone=no">
+  <script src="js/proteccion.js" data-redirigir></script>
   <title>CUVI UFRO · Capítulo Universitario de Vinculación Industrial</title>
   <meta name="description" content="CUVI es el Capítulo Universitario de Vinculación Industrial de la UFRO: estudiantes de Ingeniería Civil Industrial que conectan la academia con la industria.">
   <meta property="og:title" content="CUVI UFRO · Capítulo Universitario de Vinculación Industrial">
