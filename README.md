@@ -252,6 +252,7 @@ js/proteccion.js           anti-iframe y redirección de enlaces de correo
 js/error404.js             muestra la dirección no encontrada
 fonts/                     tipografías Roboto y Montserrat
 img/cuvi-isotipo.svg       isotipo de CUVI en vector
+img/patrocinadores/       logos de FICA UFRO, Colegio de Ingenieros y CONDEFI
 js/vendor/supabase.js      librería oficial de Supabase (v2)
 supabase/01_esquema.sql    tablas, seguridad, avisos automáticos
 supabase/02_correos.sql    programación del envío de correos

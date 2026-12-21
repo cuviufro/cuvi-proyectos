@@ -229,7 +229,7 @@ export function datosDeEjemplo() {
   const patrocinadores = [
     ["FICA UFRO", "Facultad de Ingeniería y Ciencias, Universidad de La Frontera", "Nuestra casa académica: la facultad donde estudian los integrantes de CUVI y que respalda nuestras actividades."],
     ["Colegio de Ingenieros", "Colegio de Ingenieros de Chile", "La asociación gremial de la ingeniería chilena, que respalda a CUVI como capítulo universitario."],
-    ["CONDEFI", "Consejo de Decanos de Facultades de Ingeniería", "Red de facultades de ingeniería del país que impulsa la vinculación de los estudiantes con el mundo profesional."],
+    ["CONDEFI", "Corporación de Facultades de Ingeniería de Chile", "Red de facultades de ingeniería del país que impulsa la vinculación de los estudiantes con el mundo profesional."],
   ].map(([sigla, nombre, descripcion], i) => ({ id: uid(), sigla, nombre, descripcion, sitio_web: null, logo_url: null, orden: i + 1, created_at: ahora() }));
   return { miembros: m, proyectos: p, tareas: t, coordinaciones, comentarios: [], notificaciones: [], sitio, patrocinadores };
 }

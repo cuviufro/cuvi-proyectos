@@ -198,8 +198,8 @@ p { margin: 0; }
 /* Patrocinadores */
 .s-grid-patro { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
 .s-patro { display: flex; flex-direction: column; padding: 32px 30px; border-radius: 18px; background: #fff; border: 1px solid var(--borde); }
-.s-patro-logo { height: 76px; display: flex; align-items: center; }
-.s-patro-logo img { max-height: 76px; max-width: 220px; object-fit: contain; }
+.s-patro-logo { height: 92px; display: flex; align-items: center; }
+.s-patro-logo img { max-height: 92px; max-width: 230px; object-fit: contain; }
 .s-patro-sigla { display: inline-flex; align-items: center; min-height: 60px; padding: 0 20px; border-radius: 12px; background: var(--negro); color: var(--dorado); font: 800 22px/1.1 var(--fuente-titulo); letter-spacing: 0.03em; }
 .s-patro h3 { margin-top: 22px; font-size: 18px; font-weight: 700; }
 .s-patro p { margin-top: 10px; color: var(--suave); font-size: 15px; flex: 1; }

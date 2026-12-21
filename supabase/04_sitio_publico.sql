@@ -101,7 +101,7 @@ from (values
    'Nuestra casa académica: la facultad donde estudian los integrantes de CUVI y que respalda nuestras actividades.', 1),
   ('Colegio de Ingenieros de Chile', 'Colegio de Ingenieros',
    'La asociación gremial de la ingeniería chilena, que respalda a CUVI como capítulo universitario.', 2),
-  ('Consejo de Decanos de Facultades de Ingeniería', 'CONDEFI',
+  ('Corporación de Facultades de Ingeniería de Chile', 'CONDEFI',
    'Red de facultades de ingeniería del país que impulsa la vinculación de los estudiantes con el mundo profesional.', 3)
 ) as v (nombre, sigla, descripcion, orden)
 where not exists (

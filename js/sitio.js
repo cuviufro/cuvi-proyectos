@@ -11,12 +11,20 @@ const raiz = document.getElementById("sitio");
 // ---------------------------------------------------------------------
 // Datos
 // ---------------------------------------------------------------------
+// Logos incluidos en el repositorio (img/patrocinadores/). Se usan cuando el
+// patrocinador no tiene un logo propio cargado en Intranet → Sitio web.
+const LOGOS_BASE = {
+  "FICA UFRO": "img/patrocinadores/ufro.webp",
+  "Colegio de Ingenieros": "img/patrocinadores/colegio-ingenieros.webp",
+  "CONDEFI": "img/patrocinadores/condefi.webp",
+};
+
 export const PATROCINADORES_BASE = [
   { sigla: "FICA UFRO", nombre: "Facultad de Ingeniería y Ciencias, Universidad de La Frontera",
     descripcion: "Nuestra casa académica: la facultad donde estudian los integrantes de CUVI y que respalda nuestras actividades." },
   { sigla: "Colegio de Ingenieros", nombre: "Colegio de Ingenieros de Chile",
     descripcion: "La asociación gremial de la ingeniería chilena, que respalda a CUVI como capítulo universitario." },
-  { sigla: "CONDEFI", nombre: "Consejo de Decanos de Facultades de Ingeniería",
+  { sigla: "CONDEFI", nombre: "Corporación de Facultades de Ingeniería de Chile",
     descripcion: "Red de facultades de ingeniería del país que impulsa la vinculación de los estudiantes con el mundo profesional." },
 ];
 
@@ -294,12 +302,12 @@ function patrocinadores(d) {
     h("div", { class: "s-contenedor", id: "patrocinadores" },
       cabSeccion("t-patro", "Nos respaldan", "Patrocinadores", "Instituciones que respaldan el trabajo de CUVI."),
       h("div", { class: "s-grid-patro" }, d.patrocinadores.map((x) => {
-        const logoUrl = urlSegura(x.logo_url);
+        const logoUrl = urlSegura(x.logo_url) || LOGOS_BASE[x.sigla] || null;
         const web = urlSegura(x.sitio_web);
         const sigla = h("span", { class: "s-patro-sigla" }, x.sigla || x.nombre);
         return h("article", { class: "s-patro s-revelar" },
           h("div", { class: "s-patro-logo" }, logoUrl
-            ? h("img", { src: logoUrl, alt: `Logo de ${x.nombre}`, loading: "lazy", onerror: (e) => e.target.replaceWith(sigla) })
+            ? h("img", { src: logoUrl, alt: `Logo de ${x.nombre}`, loading: "lazy", decoding: "async", onerror: (e) => e.target.replaceWith(sigla) })
             : sigla),
           h("h3", {}, x.nombre),
           x.descripcion ? h("p", {}, x.descripcion) : null,
