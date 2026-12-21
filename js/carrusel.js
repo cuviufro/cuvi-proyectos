@@ -22,16 +22,26 @@ export function carrusel(act, ic) {
   const slides = fotos.map((f, i) => h("figure", {
     class: "s-car-slide", role: "group", "aria-roledescription": "diapositiva", "aria-label": `${i + 1} de ${n}`,
   },
-    h("img", { class: "s-car-fondo", src: src(act, f, "s"), alt: "", "aria-hidden": "true", loading: i < 2 ? "eager" : "lazy", decoding: "async" }),
+    h("img", { class: "s-car-fondo", alt: "", "aria-hidden": "true", decoding: "async" }),
     h("div", { class: "s-car-capa" },
-      h("img", { class: "s-car-img", src: src(act, f, "m"), srcset: srcset(act, f), sizes: "(max-width: 980px) 100vw, 1160px", alt: f.alt || f.titulo, loading: i < 2 ? "eager" : "lazy", decoding: "async" }))));
+      h("img", { class: "s-car-img", sizes: "(max-width: 980px) 100vw, 700px", alt: f.alt || f.titulo, decoding: "async" }))));
+  // Las fotos se descargan solo cuando hacen falta: la actual y sus vecinas.
+  let activo = false;
+  const cargar = (i) => {
+    const s = slides[(i + n) % n], f = fotos[(i + n) % n];
+    const img = s.querySelector(".s-car-img");
+    if (img.src) return;
+    s.querySelector(".s-car-fondo").src = src(act, f, "s");
+    img.srcset = srcset(act, f);
+    img.src = src(act, f, "m");
+  };
+  const cargarCerca = () => { if (activo) { cargar(actual); cargar(actual + 1); cargar(actual - 1); } };
   const pista = h("div", { class: "s-car-pista" }, slides);
 
   // Texto de la foto actual
   const num = h("span", { class: "s-car-num" });
   const titulo = h("h3", {});
-  const texto = h("p", {});
-  const leyenda = h("div", { class: "s-car-texto", "aria-live": "off" }, num, titulo, texto);
+  const leyenda = h("div", { class: "s-car-texto", "aria-live": "off" }, num, titulo);
 
   // Controles
   const botonPausa = h("button", { class: "s-car-btn s-car-pausa", type: "button" });
@@ -57,12 +67,12 @@ export function carrusel(act, ic) {
       s.classList.toggle("activa", i === actual);
       s.setAttribute("aria-hidden", String(i !== actual));
     });
+    cargarCerca();
     minis.forEach((m, i) => m.setAttribute("aria-current", i === actual ? "true" : "false"));
     minis[actual].scrollIntoView?.({ block: "nearest", inline: "center", behavior: quietud() ? "auto" : "smooth" });
     const f = fotos[actual];
     num.textContent = `${dos(actual + 1)} / ${dos(n)}`;
     titulo.textContent = f.titulo;
-    texto.textContent = f.texto || "";
     // Reinicia la animación de entrada del texto y la barra de avance.
     leyenda.classList.remove("entra"); progreso.classList.remove("corre");
     void leyenda.offsetWidth;
@@ -136,6 +146,11 @@ export function carrusel(act, ic) {
   marco.addEventListener("pointerup", soltar);
   marco.addEventListener("pointercancel", soltar);
 
+  // Empieza a cargar cuando el carrusel se acerca a la pantalla.
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { activo = true; cargarCerca(); io.disconnect(); } }, { rootMargin: "400px 0px" });
+    io.observe(raiz);
+  } else { activo = true; }
   pintar();
   return raiz;
 }
@@ -157,7 +172,7 @@ function abrirVisor(act, inicio, ic, alCerrar) {
     const f = act.fotos[i];
     img.classList.remove("entra"); void img.offsetWidth; img.classList.add("entra");
     img.src = src(act, f, "l"); img.alt = f.alt || f.titulo;
-    pie.textContent = `${dos(i + 1)} / ${dos(act.fotos.length)} · ${f.titulo}${f.texto ? ` — ${f.texto}` : ""}`;
+    pie.textContent = `${dos(i + 1)} / ${dos(act.fotos.length)} · ${f.titulo}`;
   };
   const mover = (d) => { i = (i + d + act.fotos.length) % act.fotos.length; mostrar(); };
   ant.addEventListener("click", () => mover(-1));

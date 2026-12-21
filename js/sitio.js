@@ -305,14 +305,13 @@ function actividades() {
 function fichaActividad(a) {
   return h("article", { class: "s-act s-revelar visible" },
     h("div", { class: "s-act-info" },
-      h("div", {},
-        h("p", { class: "s-act-tipo" }, a.tipo || "Actividad"),
-        h("h3", { class: "s-act-titulo" }, a.titulo),
-        h("ul", { class: "s-act-datos" },
-          a.fecha ? h("li", {}, ic("calendario"), fechaLarga(a.fecha)) : null,
-          a.lugar ? h("li", {}, ic("ubicacion"), a.lugar) : null,
-          h("li", {}, ic("camara"), `${a.fotos.length} fotos`))),
-      a.resumen ? h("p", { class: "s-act-res" }, a.resumen) : null),
+      h("p", { class: "s-act-tipo" }, a.tipo || "Actividad"),
+      h("h3", { class: "s-act-titulo" }, a.titulo),
+      a.resumen ? h("p", { class: "s-act-res" }, a.resumen) : null,
+      h("ul", { class: "s-act-datos" },
+        a.fecha ? h("li", {}, ic("calendario"), fechaLarga(a.fecha)) : null,
+        a.lugar ? h("li", {}, ic("ubicacion"), a.lugar) : null,
+        h("li", {}, ic("camara"), `${a.fotos.length} fotos`))),
     carrusel(a, ic));
 }
 
