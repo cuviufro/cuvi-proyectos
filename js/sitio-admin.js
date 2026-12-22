@@ -80,7 +80,7 @@ function proyectosPublicos() {
       h("td", { class: "td-ancho" },
         campo(p.resumen_publico, (v) => actualizar("proyectos", p.id, { resumen_publico: v }),
           { etiqueta: `Resumen público de ${p.nombre}`, multilinea: true, placeholder: "Una o dos frases: de qué se trata y para quién es.", max: 400 }),
-        p.publico && !p.resumen_publico ? h("span", { class: "ayuda aviso-txt" }, "Sin resumen: en el sitio se verá solo el nombre.") : null))))));
+        p.publico && !p.resumen_publico ? h("span", { class: "ayuda aviso-txt" }, "Sin resumen: no aparecerá en el sitio, salvo que tenga galería de fotos.") : null))))));
 }
 
 function integrantes() {

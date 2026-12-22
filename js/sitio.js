@@ -303,7 +303,8 @@ function separarProyectos(lista) {
   const orden = (p) => (p.act ? ACTIVIDADES.indexOf(p.act) : ACTIVIDADES.length);
   return lista.flatMap((p) => {
     const suyas = ACTIVIDADES.filter((a) => a.proyecto && a.proyecto.toLowerCase() === String(p.nombre).toLowerCase());
-    return suyas.length ? suyas.map((a) => ({ ...p, nombre: a.titulo, resumen: a.resumen, estado: a.estado || null, act: a })) : [p];
+    return suyas.length ? suyas.map((a) => ({ ...p, nombre: a.titulo, resumen: a.resumen, estado: a.estado || null, act: a }))
+      : String(p.resumen || "").trim() ? [p] : []; // sin galería ni resumen sería una tarjeta vacía
   }).sort((x, y) => orden(x) - orden(y));
 }
 
