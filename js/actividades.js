@@ -10,6 +10,7 @@
 //  Para agregar fotos:
 //   1. Súbelas a img/actividades/<carpeta>/ en tres tamaños:
 //      <nombre>-l.webp (1280 px), <nombre>-m.webp (800 px) y <nombre>-s.webp (400 px).
+//      Opcional: <nombre>-f.webp (64 px, desenfocada y oscura) para el fondo de la galería.
 //      (Claude puede prepararlas: solo envíale las fotos.)
 //   2. Completa `carpeta` y `fotos`. Sin fotos, la tarjeta se muestra sin galería.
 //

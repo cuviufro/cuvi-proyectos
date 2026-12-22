@@ -31,7 +31,10 @@ export function carrusel(act, ic) {
     const s = slides[(i + n) % n], f = fotos[(i + n) % n];
     const img = s.querySelector(".s-car-img");
     if (img.src) return;
-    s.querySelector(".s-car-fondo").src = src(act, f, "s");
+    // Fondo ya desenfocado (-f, 64 px): desenfocar en vivo con CSS baja los fps.
+    const fondo = s.querySelector(".s-car-fondo");
+    fondo.addEventListener("error", () => { fondo.hidden = true; }, { once: true });
+    fondo.src = src(act, f, "f");
     img.srcset = srcset(act, f);
     img.src = src(act, f, "m");
   };

@@ -262,7 +262,7 @@ function cifras(d) {
   ].filter(([n]) => n > 0);
   if (!items.length) return null;
   return h("section", { class: "s-cifras", "aria-label": "CUVI en cifras" },
-    fondo("puerto", "cifras"),
+    fondo("cifras"),
     h("div", { class: "s-contenedor s-cifras-in", style: { "--n": String(items.length) } },
       items.map(([n, txt]) => h("div", { class: "s-cifra" }, h("strong", { class: "s-contador", dataset: { valor: String(n) } }, n), h("span", {}, txt)))));
 }
@@ -327,15 +327,15 @@ function fichaActividad(a) {
 
 function nosotros(d) {
   return h("section", { class: "s-seccion", "aria-labelledby": "t-nosotros" },
-    fondo("industria", "claro"),
+    fondo("nosotros", "(max-width: 780px) 100vw, 55vw"),
     h("div", { class: "s-contenedor", id: "nosotros" },
       cabSeccion("t-nosotros", "Quiénes somos", "Academia e industria, más cerca", d.sitio.descripcion),
       h("div", { class: "s-nosotros" },
         d.sitio.mision ? h("article", { class: "s-pilar s-pilar-mision s-revelar" },
-          fondo("industria", "mision", "(max-width: 780px) 100vw, 570px"),
+          fondo("mision", "(max-width: 780px) 100vw, 570px"),
           h("h3", {}, "Misión"), h("p", {}, d.sitio.mision), h("span", { class: "s-pilar-num", "aria-hidden": "true" }, "01")) : null,
         d.sitio.vision ? h("article", { class: "s-pilar s-pilar-vision s-revelar" },
-          fondo("puerto", "vision", "(max-width: 780px) 100vw, 570px"),
+          fondo("vision", "(max-width: 780px) 100vw, 570px"),
           h("h3", {}, "Visión"), h("p", {}, d.sitio.vision), h("span", { class: "s-pilar-num", "aria-hidden": "true" }, "02")) : null)));
 }
 
@@ -345,7 +345,7 @@ function tarjetaProyecto(p) {
   const conFotos = act?.fotos.length > 0;
   const per = act ? fechaActividad(act) : periodo(p);
   return h("article", { class: `s-proyecto s-revelar ${conFotos ? "con-foto" : ""}` },
-    fondo(act?.tipo === "Congreso" ? "agenda" : "industria", "tarjeta", "560px"),
+    fondo(act?.tipo === "Congreso" ? "tarjeta-agenda" : "tarjeta-industria"),
     conFotos ? h("button", { class: "s-proyecto-foto", type: "button", "aria-haspopup": "dialog", "aria-label": `Ver galería de ${act.titulo}, ${act.fotos.length} fotos`, onclick: () => abrirGaleria(act) },
       h("img", { src: fuentesFoto.src(act, act.fotos[0], "m"), alt: "", loading: "lazy", decoding: "async", style: act.encuadre ? { objectPosition: act.encuadre } : {} }),
       h("span", {}, ic("camara"), `Ver galería · ${act.fotos.length} fotos`)) : null,
@@ -385,7 +385,7 @@ function proyectos(d) {
     : [h("p", { class: "s-vacio" }, "Muy pronto publicaremos aquí nuestros proyectos.")];
   if (d.proyectos.length) pintar("todos");
   return h("section", { class: "s-seccion alt", "aria-labelledby": "t-proyectos" },
-    fondo("puerto", "alto"),
+    fondo("proyectos"),
     h("div", { class: "s-contenedor", id: "proyectos" },
       cabSeccion("t-proyectos", "Lo que hacemos", "Nuestros proyectos", "Iniciativas que acercan a los estudiantes de Ingeniería Civil Industrial al mundo profesional."),
       cuerpo));
@@ -404,18 +404,20 @@ function tarjetaPersona(m) {
     linkedin ? h("a", { href: linkedin, target: "_blank", rel: "noopener noreferrer", "aria-label": `LinkedIn de ${m.nombre}` }, ic("linkedin")) : null);
 }
 
-// Fondo decorativo (img/decoracion/) que se tiñe con los colores del sitio y se
-// funde con la sección o tarjeta. Sin texto alternativo a propósito.
-function fondo(nombre, variante, sizes = "100vw") {
+// Fondo decorativo (img/decoracion/). Las imágenes ya vienen teñidas y con su
+// opacidad: el navegador solo las muestra, sin filtros ni mezclas (fluidez).
+const ANCHO_FONDO = { equipo: 1200, mision: 1200, vision: 1200, contacto: 1920 };
+function fondo(nombre, sizes = "100vw") {
   const base = `img/decoracion/${nombre}`;
-  const [m, l] = nombre === "puerto" ? [900, 1920] : [640, nombre === "agenda" ? 1200 : 1600];
-  return h("div", { class: `s-fondo s-fondo-${variante}`, "aria-hidden": "true" },
-    h("img", { alt: "", loading: "lazy", decoding: "async", sizes, srcset: `${base}-m.webp ${m}w, ${base}-l.webp ${l}w`, src: `${base}-m.webp` }));
+  const tarjeta = nombre.startsWith("tarjeta-");
+  return h("div", { class: `s-fondo s-fondo-${tarjeta ? "tarjeta" : nombre}`, "aria-hidden": "true" },
+    h("img", { alt: "", loading: "lazy", decoding: "async", sizes: tarjeta ? null : sizes,
+      srcset: tarjeta ? null : `${base}-m.webp 800w, ${base}-l.webp ${ANCHO_FONDO[nombre] || 1600}w`, src: `${base}-m.webp` }));
 }
 
 function equipo(d) {
   return h("section", { class: "s-seccion", "aria-labelledby": "t-equipo" },
-    fondo("agenda", "claro"),
+    fondo("equipo", "(max-width: 780px) 100vw, 55vw"),
     h("div", { class: "s-contenedor", id: "equipo" },
       cabSeccion("t-equipo", "Quiénes lo hacen posible", "Nuestro equipo",
         `Estudiantes de Ingeniería Civil Industrial de la UFRO que planifican y dan vida a cada actividad.${d.integrantes.length ? "" : " Muy pronto los presentaremos aquí."}`),
@@ -430,7 +432,7 @@ function patrocinadores(d) {
         const logoUrl = urlSegura(x.logo_url) || LOGOS_BASE[x.sigla] || null;
         const web = urlSegura(x.sitio_web);
         const sigla = h("span", { class: "s-patro-sigla" }, x.sigla || x.nombre);
-        return h("article", { class: "s-patro s-revelar" }, fondo("industria", "tarjeta", "400px"),
+        return h("article", { class: "s-patro s-revelar" }, fondo("tarjeta-industria"),
           h("div", { class: "s-patro-logo" }, logoUrl
             ? h("img", { src: logoUrl, alt: `Logo de ${x.nombre}`, loading: "lazy", decoding: "async", onerror: (e) => e.target.replaceWith(sigla) })
             : sigla),
@@ -446,7 +448,7 @@ function contacto(d) {
   const li = urlSegura(s.linkedin);
   const correo = correoValido(s.correo) ? s.correo.trim() : null;
   return h("section", { class: "s-contacto", "aria-labelledby": "t-contacto" },
-    fondo("puerto", "contacto"),
+    fondo("contacto"),
     h("div", { class: "s-contenedor", id: "contacto" },
       h("div", { class: "s-contacto-in s-revelar" },
         h("p", { class: "s-antetitulo" }, "Contacto"),
