@@ -230,12 +230,9 @@ function portada(d) {
   const ultima = ACTIVIDADES.find((a) => a.fotos.length);
   return h("header", { class: "s-hero", id: "inicio" },
     h("div", { class: "s-hero-visual", "aria-hidden": "true" },
-      h("span", { class: "s-anillo" }),
-      h("div", { class: "s-ovalo s-ovalo-foto" },
-        ultima
-          ? h("img", { src: "img/actividades/portada.webp", alt: "", decoding: "async", fetchpriority: "high" })
-          : h("div", { class: "s-ovalo-marca" }, isotipo(), h("strong", {}, CONFIG.sigla || "CUVI"))),
-      h("span", { class: "s-hero-sello" }, isotipo())),
+      h("div", { class: "s-emblema" },
+        h("span", { class: "s-anillo" }),
+        h("div", { class: "s-emblema-disco" }, isotipo(), h("strong", {}, CONFIG.sigla || "CUVI"), h("span", { class: "s-emblema-ufro" }, "UFRO")))),
     h("div", { class: "s-contenedor" },
       h("div", { class: "s-hero-texto" },
         h("p", { class: "s-antetitulo" }, "Ingeniería Civil Industrial · UFRO"),
