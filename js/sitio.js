@@ -100,7 +100,6 @@ const ICONOS = {
   red: "M12 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 5v6M12 11l-6 7M12 11l6 7",
   fabrica: "M3 21V10l6 4V10l6 4V6l6 3v12zM3 21h18M7 17h2M12 17h2M17 17h2",
   pizarra: "M3 4h18v12H3zM8 20l4-4 4 4M7 9h6M7 12h10",
-  maletin: "M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M4 13h16",
   correo: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 7l9 6 9-6",
   instagram: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01",
   linkedin: "M4 9h4v11H4zM6 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 9h4v1.6c.6-1 1.9-1.8 3.5-1.8 2.7 0 3.5 1.8 3.5 4.4V20h-4v-6c0-1.4-.4-2.4-1.7-2.4S14 12.6 14 14v6h-4z",
@@ -326,21 +325,14 @@ function fichaActividad(a) {
 }
 
 function nosotros(d) {
-  const hacer = [
-    ["fabrica", "Visitas industriales", "Llevamos a los estudiantes a conocer plantas y empresas para ver la ingeniería en terreno."],
-    ["pizarra", "Talleres, congresos y hackatones", "Organizamos instancias de formación y desafíos reales junto a profesionales y empresas."],
-    ["maletin", "Prácticas y empleabilidad", "Conectamos a estudiantes de los últimos años con oportunidades de práctica y primer empleo."],
-  ];
   return h("section", { class: "s-seccion", "aria-labelledby": "t-nosotros" },
     h("div", { class: "s-contenedor", id: "nosotros" },
-      cabSeccion("t-nosotros", "Quiénes somos", "Academia e industria, más cerca", d.sitio.descripcion),
+      cabConFoto("industria", 1200, 785, cabSeccion("t-nosotros", "Quiénes somos", "Academia e industria, más cerca", d.sitio.descripcion)),
       h("div", { class: "s-nosotros" },
         d.sitio.mision ? h("article", { class: "s-pilar s-pilar-mision s-revelar" },
           h("h3", {}, "Misión"), h("p", {}, d.sitio.mision), h("span", { class: "s-pilar-num", "aria-hidden": "true" }, "01")) : null,
         d.sitio.vision ? h("article", { class: "s-pilar s-pilar-vision s-revelar" },
-          h("h3", {}, "Visión"), h("p", {}, d.sitio.vision), h("span", { class: "s-pilar-num", "aria-hidden": "true" }, "02")) : null),
-      h("div", { class: "s-que-hacemos" }, hacer.map(([i, t, x]) => h("article", { class: "s-hacer s-revelar" },
-        h("div", { class: "s-hacer-ic" }, ic(i)), h("h3", {}, t), h("p", {}, x))))));
+          h("h3", {}, "Visión"), h("p", {}, d.sitio.vision), h("span", { class: "s-pilar-num", "aria-hidden": "true" }, "02")) : null)));
 }
 
 function tarjetaProyecto(p) {
@@ -406,16 +398,24 @@ function tarjetaPersona(m) {
     linkedin ? h("a", { href: linkedin, target: "_blank", rel: "noopener noreferrer", "aria-label": `LinkedIn de ${m.nombre}` }, ic("linkedin")) : null);
 }
 
+// Imágenes decorativas (img/decoracion/): sin texto alternativo a propósito.
+function fotoDeco(nombre, ancho, alto, sizes, clase) {
+  const base = `img/decoracion/${nombre}`;
+  return h("img", { class: clase, alt: "", loading: "lazy", decoding: "async", width: ancho, height: alto,
+    sizes, srcset: `${base}-m.webp ${nombre === "puerto" ? 900 : 640}w, ${base}-l.webp ${ancho}w`, src: `${base}-l.webp` });
+}
+
+function cabConFoto(nombre, ancho, alto, cab) {
+  return h("div", { class: "s-cab-foto" }, cab,
+    h("div", { class: "s-foto-deco s-revelar" }, fotoDeco(nombre, ancho, alto, "(max-width: 980px) 100vw, 560px")));
+}
+
 function equipo(d) {
   return h("section", { class: "s-seccion", "aria-labelledby": "t-equipo" },
     h("div", { class: "s-contenedor", id: "equipo" },
-      cabSeccion("t-equipo", "Quiénes lo hacen posible", "Nuestro equipo", "Estudiantes de Ingeniería Civil Industrial UFRO organizados en coordinaciones."),
-      d.integrantes.length
-        ? h("div", { class: "s-grid-equipo" }, d.integrantes.map(tarjetaPersona))
-        : h("p", { class: "s-vacio" }, "Muy pronto presentaremos aquí a nuestro equipo."),
-      d.coordinaciones.length ? h("div", { class: "s-coordinaciones s-revelar" },
-        h("h3", {}, "Nuestras coordinaciones"),
-        h("ul", { class: "s-chips" }, d.coordinaciones.map((c) => h("li", {}, c)))) : null));
+      cabConFoto("agenda", 1200, 800, cabSeccion("t-equipo", "Quiénes lo hacen posible", "Nuestro equipo",
+        `Estudiantes de Ingeniería Civil Industrial de la UFRO que planifican y dan vida a cada actividad.${d.integrantes.length ? "" : " Muy pronto los presentaremos aquí."}`)),
+      d.integrantes.length ? h("div", { class: "s-grid-equipo" }, d.integrantes.map(tarjetaPersona)) : null));
 }
 
 function patrocinadores(d) {
@@ -442,6 +442,7 @@ function contacto(d) {
   const li = urlSegura(s.linkedin);
   const correo = correoValido(s.correo) ? s.correo.trim() : null;
   return h("section", { class: "s-contacto", "aria-labelledby": "t-contacto" },
+    fotoDeco("puerto", 1920, 1280, "100vw", "s-contacto-fondo"),
     h("div", { class: "s-contenedor", id: "contacto" },
       h("div", { class: "s-contacto-in s-revelar" },
         h("p", { class: "s-antetitulo" }, "Contacto"),

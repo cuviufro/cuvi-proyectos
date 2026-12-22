@@ -256,6 +256,7 @@ js/error404.js             muestra la dirección no encontrada
 fonts/                     tipografías Roboto y Montserrat
 img/cuvi-isotipo.svg       isotipo de CUVI en vector
 img/actividades/           fotos de las actividades (webp en 3 tamaños)
+img/decoracion/            imágenes decorativas (banco de imágenes)
 img/patrocinadores/       logos de FICA UFRO, Colegio de Ingenieros y CONDEFI
 js/vendor/supabase.js      librería oficial de Supabase (v2)
 supabase/01_esquema.sql    tablas, seguridad, avisos automáticos
