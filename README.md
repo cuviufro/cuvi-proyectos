@@ -258,7 +258,7 @@ fonts/                     tipografías Roboto y Montserrat
 img/cuvi-isotipo.svg       isotipo de CUVI en vector
 img/actividades/           fotos de las actividades (webp en 3 tamaños)
 img/decoracion/            fondos decorativos, ya teñidos con los colores del sitio
-img/patrocinadores/       logos de FICA UFRO, Colegio de Ingenieros y CONDEFI
+img/patrocinadores/       logos de FICA UFRO, Colegio de Ingenieros, CONDEFI y DDE UFRO
 js/vendor/supabase.js      librería oficial de Supabase (v2)
 supabase/01_esquema.sql    tablas, seguridad, avisos automáticos
 supabase/02_correos.sql    programación del envío de correos

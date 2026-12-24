@@ -20,6 +20,7 @@ const LOGOS_BASE = {
   "FICA UFRO": "img/patrocinadores/ufro.webp",
   "Colegio de Ingenieros": "img/patrocinadores/colegio-ingenieros.webp",
   "CONDEFI": "img/patrocinadores/condefi.webp",
+  "DDE UFRO": "img/patrocinadores/dde.webp",
 };
 
 export const PATROCINADORES_BASE = [
