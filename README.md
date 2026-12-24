@@ -239,6 +239,7 @@ robots.txt, sitemap.xml    indicaciones para buscadores
 css/sitio.css              estilos del sitio público
 css/estilos.css            estilos de la intranet (claro y oscuro)
 js/sitio.js                sitio público
+js/particulas.js           logo de la portada en partículas (fondo animado)
 js/actividades.js          galería de actividades (fotos y textos)
 js/carrusel.js             carrusel de fotos y visor ampliado
 js/sitio-admin.js          intranet → «Sitio web»

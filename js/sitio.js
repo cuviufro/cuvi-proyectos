@@ -3,6 +3,7 @@
 // (solo lo que un administrador marcó como público). Sin conexión o en modo
 // demo, usa los textos de js/config.js y datos de ejemplo.
 import CONFIG from "./config.js";
+import { logoParticulas } from "./particulas.js";
 import { h, isotipo, inicialesProyecto, iniciales, MESES, urlSegura } from "./ui.js";
 import { datosDeEjemplo, CLAVE_DEMO } from "./store.js";
 import { ACTIVIDADES } from "./actividades.js";
@@ -228,11 +229,7 @@ function marcarSeccionActiva(lista) {
 
 function portada(d) {
   const ultima = ACTIVIDADES.find((a) => a.fotos.length);
-  return h("header", { class: "s-hero", id: "inicio" },
-    h("div", { class: "s-hero-visual", "aria-hidden": "true" },
-      h("div", { class: "s-emblema" },
-        h("span", { class: "s-anillo" }),
-        h("div", { class: "s-emblema-disco" }, isotipo(), h("strong", {}, CONFIG.sigla || "CUVI"), h("span", { class: "s-emblema-ufro" }, "UFRO")))),
+  const seccion = h("header", { class: "s-hero s-hero-logo", id: "inicio" },
     h("div", { class: "s-contenedor" },
       h("div", { class: "s-hero-texto" },
         h("p", { class: "s-antetitulo" }, "Ingeniería Civil Industrial · UFRO"),
@@ -248,6 +245,8 @@ function portada(d) {
             h("strong", {}, ultima.titulo),
             h("span", {}, fechaActividad(ultima))),
           ic("flecha")) : null)));
+  seccion.prepend(logoParticulas(seccion));
+  return seccion;
 }
 
 function cifras(d) {
