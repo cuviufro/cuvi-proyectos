@@ -5,8 +5,8 @@
 import { h, isotipo } from "./ui.js";
 
 const VISTA = [555, 375]; // viewBox del isotipo
-const COLORES = ["rgba(150, 113, 42, 0.62)", "rgba(190, 150, 74, 0.6)", "rgba(20, 20, 20, 0.34)"];
-const RADIO = 120; // alcance del barrido, en px
+const COLORES = ["rgba(150, 113, 42, 0.42)", "rgba(190, 150, 74, 0.42)", "rgba(20, 20, 20, 0.2)"];
+const RADIO = 150; // alcance del barrido, en px
 const TAU = Math.PI * 2;
 
 // Puntos (en unidades del viewBox) que caen dentro de la figura del logo.
@@ -56,12 +56,12 @@ export function logoParticulas(portada) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const chico = w <= 980;
-    const lado = chico ? Math.min(w * 0.9, 460) : Math.min(700, w * 0.5);
+    const lado = chico ? Math.min(w * 0.98, 600) : Math.min(980, w * 0.66);
     const esc = lado / VISTA[0], altoLogo = VISTA[1] * esc;
     const margen = Math.max(24, (w - 1160) / 2);
-    const ox = chico ? (w - lado) / 2 : w - margen - lado + Math.min(50, margen - 10);
+    const ox = chico ? (w - lado) / 2 : w - lado - Math.max(16, margen - 150);
     const oy = chico ? a - altoLogo - 44 : (a - altoLogo) / 2 + 26;
-    const sep = chico ? 5.2 : 6.4;
+    const sep = chico ? 5.6 : 7.4;
     ps = puntosDelLogo(sep / esc).map(([px, py]) => {
       const hx = ox + px * esc, hy = oy + py * esc;
       const lejos = estreno ? 1 : 0;
@@ -69,7 +69,7 @@ export function logoParticulas(portada) {
         hx, hy,
         x: hx + lejos * (Math.random() * 520 + 120), y: hy + lejos * (Math.random() - 0.5) * 420,
         vx: 0, vy: 0, suelta: 0,
-        r: (chico ? 1.1 : 1.35) + Math.random() * (chico ? 0.9 : 1.25),
+        r: (chico ? 1.2 : 1.6) + Math.random() * (chico ? 1 : 1.4),
         k: 0.012 + Math.random() * 0.016,
         c: Math.random() < 0.5 ? 0 : Math.random() < 0.72 ? 1 : 2,
       };
