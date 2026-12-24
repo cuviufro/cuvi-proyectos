@@ -7,7 +7,7 @@ import { logoParticulas } from "./particulas.js";
 import { h, isotipo, iniciales, MESES, urlSegura } from "./ui.js";
 import { datosDeEjemplo, CLAVE_DEMO } from "./store.js";
 import { ACTIVIDADES } from "./actividades.js";
-import { carrusel, fuentesFoto } from "./carrusel.js";
+import { abrirGaleria as abrirMosaico, fuentesFoto } from "./galeria.js";
 
 const raiz = document.getElementById("sitio");
 
@@ -291,14 +291,9 @@ function animarContadores() {
 // ---------------------------------------------------------------------
 // Galerías de los proyectos
 // ---------------------------------------------------------------------
-// Ventana con la información y el carrusel de fotos de una actividad.
+// Galería a página completa, con los datos de la actividad.
 function abrirGaleria(a) {
-  const cerrar = h("button", { class: "s-visor-btn s-galeria-cerrar", type: "button", "aria-label": "Cerrar galería", onclick: () => dlg.close() }, ic("cerrar"));
-  const dlg = h("dialog", { class: "s-galeria", "aria-label": `Galería: ${a.titulo}` }, cerrar, fichaActividad(a));
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener("close", () => dlg.remove());
-  document.body.append(dlg);
-  dlg.showModal();
+  abrirMosaico(a, [a.fecha ? fechaActividad(a) : null, a.lugar?.replace(" · ", ", "), ...(a.destacados || [])].filter(Boolean));
 }
 
 // Un proyecto con actividades se muestra como una tarjeta por actividad.
@@ -309,21 +304,6 @@ function separarProyectos(lista) {
     return suyas.length ? suyas.map((a) => ({ ...p, nombre: a.titulo, resumen: a.resumen, estado: a.estado || null, act: a }))
       : String(p.resumen || "").trim() ? [p] : []; // sin galería ni resumen sería una tarjeta vacía
   }).sort((x, y) => orden(x) - orden(y));
-}
-
-function fichaActividad(a) {
-  return h("article", { class: "s-act" },
-    h("div", { class: "s-act-info" },
-      h("p", { class: "s-act-tipo" }, a.tipo || "Actividad"),
-      h("h3", { class: "s-act-titulo" }, a.titulo),
-      a.subtitulo ? h("p", { class: "s-act-sub" }, a.subtitulo) : null,
-      a.resumen ? h("p", { class: "s-act-res" }, a.resumen) : null,
-      h("ul", { class: "s-act-datos" },
-        a.fecha ? h("li", {}, ic("calendario"), fechaActividad(a)) : null,
-        ...(a.destacados || []).map((t) => h("li", {}, ic("personas"), t)),
-        a.lugar ? h("li", {}, ic("ubicacion"), a.lugar) : null,
-        h("li", {}, ic("camara"), `${a.fotos.length} fotos`))),
-    carrusel(a, ic));
 }
 
 function nosotros(d) {

@@ -241,7 +241,7 @@ css/estilos.css            estilos de la intranet (claro y oscuro)
 js/sitio.js                sitio público
 js/particulas.js           logo de la portada en partículas (fondo animado)
 js/actividades.js          galería de actividades (fotos y textos)
-js/carrusel.js             carrusel de fotos y visor ampliado
+js/galeria.js              mosaico de fotos y visor ampliado
 js/sitio-admin.js          intranet → «Sitio web»
 js/config.js               ← lo único que hay que editar
 js/app.js                  inicio de sesión, menú, rutas, tiempo real
