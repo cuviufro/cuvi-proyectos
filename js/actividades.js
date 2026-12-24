@@ -1,21 +1,23 @@
 // =====================================================================
 //  Actividades y galerías de fotos de los proyectos del sitio público.
 //
-//  Cada actividad es una tarjeta en «Nuestros proyectos». `proyecto` es el
-//  nombre del proyecto en la Intranet al que pertenece: la tarjeta aparece
+//  Cada actividad es un panel en «Nuestros proyectos». `proyecto` es el
+//  nombre del proyecto en la Intranet al que pertenece: el panel aparece
 //  solo si ese proyecto está publicado. Un proyecto puede tener varias
 //  actividades (por ejemplo, «Visitas Industriales») y cada una se muestra
-//  por separado. El orden de esta lista es el orden de las tarjetas.
+//  por separado. El orden de esta lista es el orden de los paneles; el
+//  primero aparece abierto.
 //
 //  Para agregar fotos:
 //   1. Súbelas a img/actividades/<carpeta>/ en tres tamaños:
 //      <nombre>-l.webp (1280 px), <nombre>-m.webp (800 px) y <nombre>-s.webp (400 px).
 //      Opcional: <nombre>-f.webp (64 px, desenfocada y oscura) para el fondo de la galería.
 //      (Claude puede prepararlas: solo envíale las fotos.)
-//   2. Completa `carpeta` y `fotos`. Sin fotos, la tarjeta se muestra sin galería.
+//   2. Completa `carpeta` y `fotos`. Sin fotos, el panel se muestra sin galería.
 //
 //  Opcionales: estado ("Terminado", "En curso"...), subtitulo, fecha,
-//  fechaFin, lugar, destacados y encuadre.
+//  fechaFin, lugar, destacados, corto y breve (nombre y frase
+//  para el panel), portada (archivo de la foto del panel) y encuadre.
 //
 //  Privacidad: publica solo fotos de personas que estén de acuerdo en
 //  aparecer, y nunca escribas nombres de personas en los textos.
@@ -23,8 +25,42 @@
 
 export const ACTIVIDADES = [
   {
+    id: "enap-covisa-2026",
+    titulo: "Visita industrial a ENAP y COVISA",
+    corto: "ENAP y COVISA",
+    breve: "Procesos, seguridad y gestión vistos en terreno, en ambas plantas.",
+    portada: "enap-grupo",
+    tipo: "Visita industrial",
+    estado: "Terminado",
+    fecha: "2026-11-24",
+    lugar: "Viña del Mar · Región de Valparaíso",
+    proyecto: "Visitas Industriales",
+    resumen: "Recorrimos las plantas de COVISA y ENAP para ver en terreno los procesos, la seguridad y la gestión que estudiamos en clases, y conocimos un humedal de la zona junto a ENAP.",
+    carpeta: "img/actividades/enap-covisa-2026/",
+    fotos: [
+      { archivo: "covisa-fachada", titulo: "Llegada a COVISA",
+        alt: "Estudiantes con casco y chaleco reflectante frente al edificio azul de COVISA" },
+      { archivo: "covisa-planta", titulo: "Dentro de la planta",
+        alt: "Grupo de estudiantes con equipo de seguridad dentro de una planta industrial, junto a carretes de cable" },
+      { archivo: "covisa-proceso", titulo: "La ingeniería en terreno",
+        alt: "Un trabajador señala una máquina de cableado mientras estudiantes con casco escuchan" },
+      { archivo: "enap-grupo", titulo: "Visita a ENAP",
+        alt: "Estudiantes con casco y chaleco reflectante junto al letrero de ENAP" },
+      { archivo: "enap-equipo", titulo: "Parte del equipo en ENAP",
+        alt: "Estudiantes con casco y chaleco reflectante sonríen junto al letrero de ENAP" },
+      { archivo: "charla-1", titulo: "Charla en ENAP",
+        alt: "Estudiantes con chaleco reflectante escuchan una presentación en una sala de reuniones de ENAP" },
+      { archivo: "charla-2", titulo: "Preguntas e intercambio",
+        alt: "Estudiantes sentados alrededor de una mesa miran una presentación en pantalla en ENAP" },
+      { archivo: "pausa-aire-libre", titulo: "Visita a un humedal",
+        alt: "El equipo posa en una pasarela de madera frente a un humedal costero" },
+    ],
+  },
+  {
     id: "cegid-2026",
     titulo: "CEGID 2026",
+    destacada: true, // se muestra en la portada
+    breve: "Congreso de Enlace, Gestión de Industrias y Desarrollo, con más de 120 asistentes.",
     subtitulo: "Congreso de Enlace, Gestión de Industrias y Desarrollo",
     tipo: "Congreso",
     estado: "Terminado",
@@ -61,37 +97,11 @@ export const ACTIVIDADES = [
     ],
   },
   {
-    id: "enap-covisa-2026",
-    titulo: "Visita industrial a ENAP y COVISA",
-    tipo: "Visita industrial",
-    estado: "Terminado",
-    fecha: "2026-11-24",
-    lugar: "Viña del Mar · Región de Valparaíso",
-    proyecto: "Visitas Industriales",
-    resumen: "Recorrimos las plantas de COVISA y ENAP para ver en terreno los procesos, la seguridad y la gestión que estudiamos en clases, y conocimos un humedal de la zona junto a ENAP.",
-    carpeta: "img/actividades/enap-covisa-2026/",
-    fotos: [
-      { archivo: "covisa-fachada", titulo: "Llegada a COVISA",
-        alt: "Estudiantes con casco y chaleco reflectante frente al edificio azul de COVISA" },
-      { archivo: "covisa-planta", titulo: "Dentro de la planta",
-        alt: "Grupo de estudiantes con equipo de seguridad dentro de una planta industrial, junto a carretes de cable" },
-      { archivo: "covisa-proceso", titulo: "La ingeniería en terreno",
-        alt: "Un trabajador señala una máquina de cableado mientras estudiantes con casco escuchan" },
-      { archivo: "enap-grupo", titulo: "Visita a ENAP",
-        alt: "Estudiantes con casco y chaleco reflectante junto al letrero de ENAP" },
-      { archivo: "enap-equipo", titulo: "Parte del equipo en ENAP",
-        alt: "Estudiantes con casco y chaleco reflectante sonríen junto al letrero de ENAP" },
-      { archivo: "charla-1", titulo: "Charla en ENAP",
-        alt: "Estudiantes con chaleco reflectante escuchan una presentación en una sala de reuniones de ENAP" },
-      { archivo: "charla-2", titulo: "Preguntas e intercambio",
-        alt: "Estudiantes sentados alrededor de una mesa miran una presentación en pantalla en ENAP" },
-      { archivo: "pausa-aire-libre", titulo: "Visita a un humedal",
-        alt: "El equipo posa en una pasarela de madera frente a un humedal costero" },
-    ],
-  },
-  {
     id: "visitas-cruzadas",
     titulo: "Visitas industriales cruzadas",
+    corto: "Kunstmann, ASMAR y CCU",
+    breve: "Junto a capítulos de otras universidades, con networking en la UACh.",
+    portada: "huascar-muelle",
     subtitulo: "Kunstmann, ASMAR y CCU",
     tipo: "Visita industrial",
     estado: "Terminado",
@@ -119,13 +129,16 @@ export const ACTIVIDADES = [
   {
     id: "latam-santiago",
     titulo: "Visita industrial a LATAM",
+    corto: "LATAM",
+    breve: "El hangar, un motor, la cabina de mando y el interior de un avión.",
+    portada: "cola-avion",
     tipo: "Visita industrial",
     estado: "Terminado",
     lugar: "Santiago",
     proyecto: "Visitas Industriales",
     resumen: "Visita a LATAM, en Santiago, para conocer de cerca cómo trabaja la industria aérea: el hangar, un motor, la cabina de mando y el interior de un avión.",
     carpeta: "img/actividades/latam-santiago/",
-    encuadre: "center 48%", // parte visible de la primera foto en la tarjeta
+    encuadre: "center 62%", // parte visible de la foto de portada en el panel
     fotos: [
       { archivo: "hangar", titulo: "Frente al hangar de LATAM",
         alt: "Grupo con gorro de LATAM y chaleco naranja frente a un gran hangar con el letrero de LATAM" },

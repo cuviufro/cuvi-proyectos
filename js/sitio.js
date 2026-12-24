@@ -4,7 +4,7 @@
 // demo, usa los textos de js/config.js y datos de ejemplo.
 import CONFIG from "./config.js";
 import { logoParticulas } from "./particulas.js";
-import { h, isotipo, inicialesProyecto, iniciales, MESES, urlSegura } from "./ui.js";
+import { h, isotipo, iniciales, MESES, urlSegura } from "./ui.js";
 import { datosDeEjemplo, CLAVE_DEMO } from "./store.js";
 import { ACTIVIDADES } from "./actividades.js";
 import { carrusel, fuentesFoto } from "./carrusel.js";
@@ -29,6 +29,8 @@ export const PATROCINADORES_BASE = [
     descripcion: "La asociación gremial de la ingeniería chilena, que respalda a CUVI como capítulo universitario." },
   { sigla: "CONDEFI", nombre: "Corporación de Facultades de Ingeniería de Chile",
     descripcion: "Red de facultades de ingeniería del país que impulsa la vinculación de los estudiantes con el mundo profesional." },
+  { sigla: "DDE UFRO", nombre: "Dirección de Desarrollo Estudiantil, Universidad de La Frontera",
+    descripcion: "La unidad de la UFRO que reconoce y acompaña a las agrupaciones estudiantiles. CUVI es una agrupación validada por la DDE." },
 ];
 
 const SITIO_BASE = {
@@ -228,7 +230,8 @@ function marcarSeccionActiva(lista) {
 }
 
 function portada(d) {
-  const ultima = ACTIVIDADES.find((a) => a.fotos.length);
+  const conFotos = ACTIVIDADES.filter((a) => a.fotos.length);
+  const ultima = conFotos.find((a) => a.destacada) || conFotos[0];
   const seccion = h("header", { class: "s-hero s-hero-logo", id: "inicio" },
     h("div", { class: "s-contenedor" },
       h("div", { class: "s-hero-texto" },
@@ -336,30 +339,52 @@ function nosotros(d) {
           h("h3", {}, "Visión"), h("p", {}, d.sitio.vision), h("span", { class: "s-pilar-num", "aria-hidden": "true" }, "02")) : null)));
 }
 
-function tarjetaProyecto(p) {
-  const [txt, clase] = ESTADO[p.estado] || [p.estado, ""];
+// Proyecto como panel fotográfico: uno abierto y los demás plegados. Se abre al
+// pasar el mouse, o al tocarlo; con el panel abierto, la foto lleva a la galería.
+function panelProyecto(p, abrir) {
   const act = p.act;
   const conFotos = act?.fotos.length > 0;
-  const per = act ? fechaActividad(act) : periodo(p);
-  return h("article", { class: `s-proyecto s-revelar ${conFotos ? "con-foto" : ""}` },
-    fondo(act?.tipo === "Congreso" ? "tarjeta-agenda" : "tarjeta-industria"),
-    conFotos ? h("button", { class: "s-proyecto-foto", type: "button", "aria-haspopup": "dialog", "aria-label": `Ver galería de ${act.titulo}, ${act.fotos.length} fotos`, onclick: () => abrirGaleria(act) },
-      h("img", { src: fuentesFoto.src(act, act.fotos[0], "m"), alt: "", loading: "lazy", decoding: "async", style: act.encuadre ? { objectPosition: act.encuadre } : {} }),
-      h("span", {}, ic("camara"), `Ver galería · ${act.fotos.length} fotos`)) : null,
-    h("div", { class: "s-proyecto-cab" },
-      h("span", { class: "s-sello", "aria-hidden": "true" }, act ? ic(act.tipo === "Congreso" ? "pizarra" : "fabrica") : inicialesProyecto(p.nombre)),
-      h("div", {}, txt ? h("span", { class: `s-estado ${clase}` }, txt) : null, h("h3", {}, p.nombre))),
-    act?.subtitulo ? h("p", { class: "s-proyecto-sub" }, act.subtitulo) : null,
-    h("p", { class: "s-proyecto-res" }, p.resumen || ""),
-    per || act?.lugar || act?.destacados || p.area ? h("div", { class: "s-proyecto-pie" },
-      per ? h("span", {}, ic("calendario"), per) : null,
-      act?.lugar ? h("span", {}, ic("ubicacion"), act.lugar) : null,
-      act && !per && !act.lugar && act.destacados ? h("span", {}, ic("personas"), act.destacados[0]) : null,
-      p.area && !act ? h("span", {}, ic("red"), `Coordinación ${p.area}`) : null) : null);
+  const portada = conFotos ? act.fotos.find((f) => f.archivo === act.portada) || act.fotos[0] : null;
+  const nombre = act?.corto || p.nombre;
+  const [txt, clase] = ESTADO[p.estado] || [p.estado, ""];
+  const cuando = act ? fechaActividad(act) : periodo(p);
+  const datos = [cuando, act?.lugar?.replace(" · ", ", "), !cuando && !act?.lugar ? act?.destacados?.[0] : null].filter(Boolean);
+  const galeria = () => { if (conFotos) abrirGaleria(act); };
+  const toque = h("button", { class: "s-panel-toque", type: "button", onclick: () => (panel.classList.contains("abierto") ? galeria() : abrir(panel)) },
+    h("span", { class: "s-panel-nombre" }, nombre));
+  const panel = h("article", { class: "s-panel" },
+    portada
+      ? h("img", { src: fuentesFoto.src(act, portada, "m"), srcset: fuentesFoto.srcset(act, portada), sizes: "(max-width: 780px) 100vw, 62vw", alt: "", loading: "lazy", decoding: "async", style: act.encuadre ? { objectPosition: act.encuadre } : {} })
+      : h("img", { src: "img/decoracion/mision-l.webp", alt: "", loading: "lazy", decoding: "async" }),
+    toque,
+    h("div", { class: "s-panel-info" },
+      txt && p.estado !== "Terminado" ? h("span", { class: `s-estado ${clase}` }, txt) : null,
+      h("h3", {}, nombre),
+      act?.breve || p.resumen ? h("p", {}, act?.breve || p.resumen) : null,
+      datos.length ? h("p", { class: "s-panel-datos" }, datos.join(", ")) : null,
+      conFotos ? h("button", { class: "s-nodo", type: "button", "aria-haspopup": "dialog", "aria-label": `Abrir galería de ${act.titulo}, ${act.fotos.length} fotos`, onclick: galeria }, "Abrir galería") : null));
+  panel.marcar = (si) => {
+    panel.classList.toggle("abierto", si);
+    toque.setAttribute("aria-expanded", String(si));
+    toque.tabIndex = si ? -1 : 0;
+  };
+  // Pequeña espera para no abrir paneles cuando el mouse solo va de paso.
+  let espera = 0;
+  panel.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") espera = setTimeout(() => abrir(panel), 90); });
+  panel.addEventListener("pointerleave", () => clearTimeout(espera));
+  return panel;
 }
 
 function proyectos(d) {
-  const grid = h("div", { class: "s-grid-proyectos" });
+  const paneles = h("div", { class: "s-paneles" });
+  const abrir = (elegido) => { for (const x of paneles.children) x.marcar(x === elegido); };
+  // La foto mide siempre lo mismo que el panel abierto: al abrir y cerrar solo se
+  // descubre, sin reescalarla en cada cuadro.
+  const medir = () => {
+    const n = paneles.children.length;
+    if (n) paneles.style.setProperty("--abierto", `${Math.ceil((paneles.clientWidth - 4 * (n - 1)) * 4.6 / (4.6 + n - 1))}px`);
+  };
+  new ResizeObserver(medir).observe(paneles);
   const grupos = [
     ["todos", "Todos", () => true],
     ["curso", "Activos", (p) => p.estado && p.estado !== "Terminado"],
@@ -369,23 +394,24 @@ function proyectos(d) {
   const pintar = (id) => {
     const f = grupos.find((g) => g[0] === id)[2];
     const lista = d.proyectos.filter(f);
-    grid.classList.toggle("en-pares", lista.length === 2 || lista.length === 4);
-    grid.replaceChildren(...lista.map(tarjetaProyecto));
+    paneles.replaceChildren(...lista.map((p) => panelProyecto(p, abrir)));
+    abrir(paneles.firstElementChild);
+    medir();
     botones.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
-    revelar(grid);
   };
   for (const [id, txt] of grupos) {
     botones.push(h("button", { class: "s-filtro", type: "button", dataset: { id }, "aria-pressed": "false", onclick: () => pintar(id) }, txt));
   }
   const cuerpo = d.proyectos.length
-    ? [grupos.length > 2 ? h("div", { class: "s-filtros", role: "group", "aria-label": "Filtrar proyectos" }, botones) : null, grid]
+    ? [grupos.length > 2 ? h("div", { class: "s-filtros", role: "group", "aria-label": "Filtrar proyectos" }, botones) : null]
     : [h("p", { class: "s-vacio" }, "Muy pronto publicaremos aquí nuestros proyectos.")];
   if (d.proyectos.length) pintar("todos");
-  return h("section", { class: "s-seccion alt", "aria-labelledby": "t-proyectos" },
+  return h("section", { class: `s-seccion alt ${d.proyectos.length ? "s-con-paneles" : ""}`, "aria-labelledby": "t-proyectos" },
     fondo("proyectos"),
     h("div", { class: "s-contenedor", id: "proyectos" },
       cabSeccion("t-proyectos", "Lo que hacemos", "Nuestros proyectos", "Iniciativas que acercan a los estudiantes de Ingeniería Civil Industrial al mundo profesional."),
-      cuerpo));
+      cuerpo),
+    d.proyectos.length ? paneles : null);
 }
 
 function tarjetaPersona(m) {
@@ -501,6 +527,11 @@ function revelar(contenedor = document) {
 
 const datos = await cargarDatos();
 datos.proyectos = separarProyectos(datos.proyectos);
+// La DDE se muestra aunque no esté en la base de datos. Si la agregan en la
+// Intranet (Sitio web → Patrocinadores), manda esa versión.
+if (!datos.patrocinadores.some((x) => /\bDDE\b|desarrollo estudiantil/i.test(`${x.sigla} ${x.nombre}`))) {
+  datos.patrocinadores = [...datos.patrocinadores, PATROCINADORES_BASE.find((x) => x.sigla === "DDE UFRO")];
+}
 raiz.replaceChildren(
   h("a", { class: "s-saltar", href: "#contenido" }, "Saltar al contenido"),
   barraNavegacion(),
